@@ -192,10 +192,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLGrandfatherName => 'اسم الجد';
 
   @override
-  String get appLNameAsInId => 'اكتب اسمك كما هو في الهوية الوطنية / الإقامة';
+  String get appLNameAsInId =>
+      'اكتب اسمك كما هو مدوَّن في الهوية الوطنية أو الإقامة';
 
   @override
-  String get appLFullNamePreview => 'الاسم الكامل';
+  String get appLBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get appLBirthDateRequired => 'يرجى اختيار تاريخ الميلاد';
+
+  @override
+  String get appLFourPartNameRequired => 'يرجى إدخال الاسم الرباعي كاملًا';
+
+  @override
+  String get appLIdAndLicense => 'الهوية ورخصة القيادة';
+
+  @override
+  String get appLNationalIdNumber => 'رقم الهوية أو الإقامة';
+
+  @override
+  String get appLNationalIdNumberHint => 'أدخل رقم الهوية أو الإقامة';
+
+  @override
+  String get appLInvalidNationalId =>
+      'يجب أن يتكوَّن رقم الهوية من 10 أرقام ويبدأ بالرقم 1 أو 2';
+
+  @override
+  String get appLLicenseExpiryDate => 'تاريخ انتهاء الرخصة';
+
+  @override
+  String get appLLicenseValid => 'سارية';
+
+  @override
+  String get appLLicenseExpiringSoon => 'تنتهي قريبًا';
+
+  @override
+  String get appLLicenseExpired => 'منتهية';
+
+  @override
+  String get appLSelectDate => 'اختر التاريخ';
+
+  @override
+  String get appLDistrict => 'الحي';
 
   @override
   String get appLPickUpLocation => 'موقع الاستلام';
@@ -234,7 +272,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLPickUpTime => 'وقت الاستلام';
 
   @override
-  String get appLEmailAddress => 'عنوان البريد الإلكتروني';
+  String get appLEmailAddress => 'البريد الإلكتروني';
 
   @override
   String get appLPassword => 'كلمة المرور';
@@ -326,7 +364,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLSelectYear => 'اختر السنة';
 
   @override
-  String get appLPhone => 'الهاتف';
+  String get appLPhone => 'الجوال';
 
   @override
   String get appLAddress => 'العنوان';
@@ -485,7 +523,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLMobileNumber => 'رقم الهاتف المحمول';
 
   @override
-  String get appLEnterMobileNumber => 'أدخل رقم الهاتف المحمول';
+  String get appLEnterMobileNumber => 'أدخل رقم الجوال';
 
   @override
   String get appLVerifyOtp => 'التحقق من رمز OTP';
@@ -1006,10 +1044,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLEnterYourFirstName => 'أدخل اسمك الأول';
 
   @override
-  String get appLEnterYourLastName => 'أدخل اسمك الأخير';
+  String get appLEnterYourLastName => 'أدخل اسم العائلة';
 
   @override
-  String get appLEnterYourEmailAddress => 'أدخل عنوان بريدك الإلكتروني';
+  String get appLEnterYourEmailAddress => 'أدخل بريدك الإلكتروني';
 
   @override
   String get appLFirstNameRequired => 'الاسم الأول مطلوب';

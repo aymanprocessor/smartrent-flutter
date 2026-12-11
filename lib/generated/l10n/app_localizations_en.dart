@@ -196,7 +196,45 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter your name exactly as it appears on your National ID / Iqama';
 
   @override
-  String get appLFullNamePreview => 'Full name';
+  String get appLBirthDate => 'Date of Birth';
+
+  @override
+  String get appLBirthDateRequired => 'Please select your date of birth';
+
+  @override
+  String get appLFourPartNameRequired =>
+      'Please enter your full four-part name';
+
+  @override
+  String get appLIdAndLicense => 'ID & Driving License';
+
+  @override
+  String get appLNationalIdNumber => 'National ID / Iqama No.';
+
+  @override
+  String get appLNationalIdNumberHint => 'Enter ID or Iqama number';
+
+  @override
+  String get appLInvalidNationalId =>
+      'ID number must be 10 digits starting with 1 or 2';
+
+  @override
+  String get appLLicenseExpiryDate => 'License Expiry Date';
+
+  @override
+  String get appLLicenseValid => 'Valid';
+
+  @override
+  String get appLLicenseExpiringSoon => 'Expiring soon';
+
+  @override
+  String get appLLicenseExpired => 'Expired';
+
+  @override
+  String get appLSelectDate => 'Select date';
+
+  @override
+  String get appLDistrict => 'District';
 
   @override
   String get appLPickUpLocation => 'Pick Up Location';
@@ -235,7 +273,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLPickUpTime => 'Pick Up Time';
 
   @override
-  String get appLEmailAddress => 'Email Address';
+  String get appLEmailAddress => 'Email';
 
   @override
   String get appLPassword => 'Password';
@@ -327,7 +365,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLSelectYear => 'Select Year';
 
   @override
-  String get appLPhone => 'Phone';
+  String get appLPhone => 'Mobile';
 
   @override
   String get appLAddress => 'Address';

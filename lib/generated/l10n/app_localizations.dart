@@ -470,11 +470,83 @@ abstract class AppLocalizations {
   /// **'Enter your name exactly as it appears on your National ID / Iqama'**
   String get appLNameAsInId;
 
-  /// No description provided for @appLFullNamePreview.
+  /// No description provided for @appLBirthDate.
   ///
   /// In en, this message translates to:
-  /// **'Full name'**
-  String get appLFullNamePreview;
+  /// **'Date of Birth'**
+  String get appLBirthDate;
+
+  /// No description provided for @appLBirthDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select your date of birth'**
+  String get appLBirthDateRequired;
+
+  /// No description provided for @appLFourPartNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full four-part name'**
+  String get appLFourPartNameRequired;
+
+  /// No description provided for @appLIdAndLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'ID & Driving License'**
+  String get appLIdAndLicense;
+
+  /// No description provided for @appLNationalIdNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID / Iqama No.'**
+  String get appLNationalIdNumber;
+
+  /// No description provided for @appLNationalIdNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter ID or Iqama number'**
+  String get appLNationalIdNumberHint;
+
+  /// No description provided for @appLInvalidNationalId.
+  ///
+  /// In en, this message translates to:
+  /// **'ID number must be 10 digits starting with 1 or 2'**
+  String get appLInvalidNationalId;
+
+  /// No description provided for @appLLicenseExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'License Expiry Date'**
+  String get appLLicenseExpiryDate;
+
+  /// No description provided for @appLLicenseValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid'**
+  String get appLLicenseValid;
+
+  /// No description provided for @appLLicenseExpiringSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get appLLicenseExpiringSoon;
+
+  /// No description provided for @appLLicenseExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get appLLicenseExpired;
+
+  /// No description provided for @appLSelectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get appLSelectDate;
+
+  /// No description provided for @appLDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get appLDistrict;
 
   /// No description provided for @appLPickUpLocation.
   ///
@@ -551,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLEmailAddress.
   ///
   /// In en, this message translates to:
-  /// **'Email Address'**
+  /// **'Email'**
   String get appLEmailAddress;
 
   /// No description provided for @appLPassword.
@@ -731,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLPhone.
   ///
   /// In en, this message translates to:
-  /// **'Phone'**
+  /// **'Mobile'**
   String get appLPhone;
 
   /// No description provided for @appLAddress.

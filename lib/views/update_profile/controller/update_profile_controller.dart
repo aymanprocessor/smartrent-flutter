@@ -18,11 +18,11 @@ class UpdateProfileController extends GetxController {
   final lastNameController = TextEditingController();
 
   List<TextEditingController> get _nameControllers => [
-        firstNameController,
-        fatherNameController,
-        grandfatherNameController,
-        lastNameController,
-      ];
+    firstNameController,
+    fatherNameController,
+    grandfatherNameController,
+    lastNameController,
+  ];
 
   /// Four-part name joined in order, skipping empty parts.
   String get fullName => _nameControllers
@@ -30,7 +30,39 @@ class UpdateProfileController extends GetxController {
       .where((s) => s.isNotEmpty)
       .join(' ');
   final mobileController = TextEditingController();
+  final emailController = TextEditingController();
+  final nationalIdController = TextEditingController();
+  final districtController = TextEditingController();
   final cityController = TextEditingController();
+
+  /// Required. Picker limits it to 18+ (minimum driving age in KSA).
+  final birthDate = Rxn<DateTime>();
+
+  /// Optional.
+  final licenseExpiryDate = Rxn<DateTime>();
+
+  static final _idRegex = RegExp(r'^[12]\d{9}$');
+  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  /// Returns a [Strings] key describing the first problem, or null if valid.
+  String? validateForm() {
+    if (_nameControllers.any((c) => c.text.trim().isEmpty)) {
+      return Strings.fourPartNameRequired;
+    }
+    if (birthDate.value == null) return Strings.birthDateRequired;
+    if (mobileController.text.trim().isEmpty) return Strings.enterMobileNumber;
+    final id = nationalIdController.text.trim();
+    if (id.isNotEmpty && !_idRegex.hasMatch(id))
+      return Strings.invalidNationalId;
+    final email = emailController.text.trim();
+    if (email.isNotEmpty && !_emailRegex.hasMatch(email)) {
+      return Strings.invalidEmail;
+    }
+    return null;
+  }
+
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   final stateController = TextEditingController();
   final zipCodeController = TextEditingController();
   final addressController = TextEditingController();
@@ -42,12 +74,15 @@ class UpdateProfileController extends GetxController {
 
   RxString countrySelectMethod = ''.obs;
   RxString userEmail = ''.obs;
+
+  /// Saved mobile (shown in the header; not the live text field).
+  final userMobile = ''.obs;
   RxString userCountry = Strings.locationNotAbleAble.obs;
   RxString userCity = ''.obs;
   RxString mobileCode = ''.obs;
   RxBool isAvailableUserImage = false.obs;
   RxString userImage = ''.obs;
-  
+
   // Image paths for upload
   RxString imagePath = ''.obs;
   RxBool isImagePathSet = false.obs;
@@ -55,15 +90,30 @@ class UpdateProfileController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    for (final c in _nameControllers) {
+    for (final c in _validatedControllers) {
       c.addListener(_updateFormValidity);
     }
     getProfileInfo();
   }
 
+  /// Every text field that affects [validateForm].
+  List<TextEditingController> get _validatedControllers => [
+    ..._nameControllers,
+    mobileController,
+    nationalIdController,
+    emailController,
+  ];
+
+  /// First validation problem (Strings key), null when the form is valid.
+  /// Drives the disabled state + hint under the update button.
+  final formError = RxnString();
+
+  /// Called by the UI after a date is picked.
+  void onDateChanged() => _updateFormValidity();
+
   void _updateFormValidity() {
-    isFormValid.value =
-        _nameControllers.every((c) => c.text.trim().isNotEmpty);
+    formError.value = validateForm();
+    isFormValid.value = formError.value == null;
     displayName.value = fullName;
   }
 
@@ -101,11 +151,17 @@ class UpdateProfileController extends GetxController {
   void _setProfileData() {
     var userInfo = _profileInfoModel.data.userInfo;
     var imagePaths = _profileInfoModel.data.imagePaths;
-    
+
     firstNameController.text = userInfo.firstname;
     fatherNameController.text = userInfo.fatherName;
     grandfatherNameController.text = userInfo.grandfatherName;
-    lastNameController.text = userInfo.lastname;    zipCodeController.text = userInfo.postalCode;
+    lastNameController.text = userInfo.lastname;
+    emailController.text = userInfo.email;
+    nationalIdController.text = userInfo.nationalIdNumber;
+    districtController.text = userInfo.district;
+    birthDate.value = DateTime.tryParse(userInfo.birthDate);
+    licenseExpiryDate.value = DateTime.tryParse(userInfo.licenseExpiryDate);
+    zipCodeController.text = userInfo.postalCode;
     addressController.text = userInfo.address;
     cityController.text = userInfo.city;
     mobileController.text = userInfo.mobile ?? '';
@@ -114,8 +170,9 @@ class UpdateProfileController extends GetxController {
     userCity.value = userInfo.city;
     mobileCode.value = userInfo.mobileCode ?? '';
     userEmail.value = userInfo.email;
+    userMobile.value = userInfo.mobile ?? '';
     _updateFormValidity();
-    
+
     LocalStorage.save(email: userInfo.email);
     if (userInfo.image != null && userInfo.image != '') {
       userImage.value =
@@ -156,7 +213,15 @@ class UpdateProfileController extends GetxController {
       'firstname': firstNameController.text.trim(),
       'father_name': fatherNameController.text.trim(),
       'grandfather_name': grandfatherNameController.text.trim(),
-      'lastname': lastNameController.text.trim(),      'mobile_code': mobileCode.value,
+      'lastname': lastNameController.text.trim(),
+      'birth_date': birthDate.value != null ? _ymd(birthDate.value!) : '',
+      'national_id_number': nationalIdController.text.trim(),
+      'license_expiry_date': licenseExpiryDate.value != null
+          ? _ymd(licenseExpiryDate.value!)
+          : '',
+      'email': emailController.text.trim(),
+      'district': districtController.text.trim(),
+      'mobile_code': mobileCode.value,
       'mobile': mobileController.text,
       'city': cityController.text,
       'state': stateController.text,
@@ -168,7 +233,7 @@ class UpdateProfileController extends GetxController {
     // Prepare file fields and paths
     List<String> fieldList = [];
     List<String> pathList = [];
-    
+
     if (isImagePathSet.value) {
       fieldList.add('image');
       pathList.add(imagePath.value);
@@ -205,16 +270,16 @@ class UpdateProfileController extends GetxController {
       maxWidth: 1024,
       maxHeight: 1024,
     );
-    
+
     if (image != null) {
       final file = File(image.path);
       final fileSize = await file.length();
-      
+
       if (fileSize > 5 * 1024 * 1024) {
         CustomSnackBar.error('File size must be less than 5MB');
         return;
       }
-      
+
       imagePath.value = image.path;
       isImagePathSet.value = true;
     }
@@ -228,18 +293,19 @@ class UpdateProfileController extends GetxController {
   @override
   void onClose() {
     // Remove listeners and dispose controllers to avoid callbacks after dispose
-    for (final c in _nameControllers) {
+    for (final c in _validatedControllers) {
       try {
         c.removeListener(_updateFormValidity);
       } catch (_) {}
     }
-    try {
-      mobileController.removeListener(_updateFormValidity);
-    } catch (_) {}
 
     for (final c in _nameControllers) {
       c.dispose();
-    }    mobileController.dispose();
+    }
+    mobileController.dispose();
+    emailController.dispose();
+    nationalIdController.dispose();
+    districtController.dispose();
     cityController.dispose();
     stateController.dispose();
     zipCodeController.dispose();

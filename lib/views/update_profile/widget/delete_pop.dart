@@ -31,8 +31,11 @@ class DeletePop extends GetView<UpdateProfileController> {
               color: _C.errorLight,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.warning_amber_rounded,
-                size: 32, color: _C.error),
+            child: const Icon(
+              Icons.warning_amber_rounded,
+              size: 32,
+              color: _C.error,
+            ),
           ),
           const SizedBox(height: _S.x2),
           Text(
