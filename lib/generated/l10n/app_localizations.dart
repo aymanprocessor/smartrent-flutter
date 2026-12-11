@@ -452,6 +452,30 @@ abstract class AppLocalizations {
   /// **'Last Name'**
   String get appLLastName;
 
+  /// No description provided for @appLFatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s Name'**
+  String get appLFatherName;
+
+  /// No description provided for @appLGrandfatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather\'s Name'**
+  String get appLGrandfatherName;
+
+  /// No description provided for @appLNameAsInId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name exactly as it appears on your National ID / Iqama'**
+  String get appLNameAsInId;
+
+  /// No description provided for @appLFullNamePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get appLFullNamePreview;
+
   /// No description provided for @appLPickUpLocation.
   ///
   /// In en, this message translates to:

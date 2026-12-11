@@ -186,6 +186,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLLastName => 'اسم العائلة';
 
   @override
+  String get appLFatherName => 'اسم الأب';
+
+  @override
+  String get appLGrandfatherName => 'اسم الجد';
+
+  @override
+  String get appLNameAsInId => 'اكتب اسمك كما هو في الهوية الوطنية / الإقامة';
+
+  @override
+  String get appLFullNamePreview => 'الاسم الكامل';
+
+  @override
   String get appLPickUpLocation => 'موقع الاستلام';
 
   @override

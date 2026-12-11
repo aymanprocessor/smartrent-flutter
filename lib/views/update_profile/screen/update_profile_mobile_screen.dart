@@ -173,7 +173,9 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
           ),
 
           // Profile Content
-          Column(
+          SizedBox(
+            width: double.infinity,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _buildAvatarWidget(context),
@@ -238,6 +240,7 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
                 );
               }),
             ],
+            ),
           ),
         ],
       ),
@@ -584,31 +587,107 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
       title: DynamicLanguage.key(Strings.personalInformation),
       icon: Icons.person_rounded,
       children: [
+        // Hint: must match the official ID
         Row(
           children: [
+            Icon(Icons.badge_outlined, size: 16, color: CustomColor.primary),
+            const SizedBox(width: 6),
             Expanded(
-              child: _buildModernTextField(
-                controller: controller.firstNameController,
-                label: DynamicLanguage.key(Strings.firstName),
-                hintText: DynamicLanguage.key(Strings.enterYourFirstName),
-                prefixIcon: Icons.person_outline_rounded,
-                keyboardType: TextInputType.name,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildModernTextField(
-                controller: controller.lastNameController,
-                label: DynamicLanguage.key(Strings.lastName),
-                hintText: DynamicLanguage.key(Strings.enterYourLastName),
-                prefixIcon: Icons.person_outline_rounded,
-                keyboardType: TextInputType.name,
+              child: Text(
+                DynamicLanguage.key(Strings.nameAsInId),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF64748B),
+                ),
               ),
             ),
           ],
         ),
+        const SizedBox(height: 14),
+        _buildNameRow(
+          controller.firstNameController,
+          Strings.firstName,
+          controller.fatherNameController,
+          Strings.fatherName,
+        ),
+        const SizedBox(height: 12),
+        _buildNameRow(
+          controller.grandfatherNameController,
+          Strings.grandfatherName,
+          controller.lastNameController,
+          Strings.lastName,
+        ),
+        const SizedBox(height: 14),
+        _buildFullNamePreview(),
       ],
     );
+  }
+
+  Widget _buildNameRow(
+    TextEditingController startCtrl,
+    String startKey,
+    TextEditingController endCtrl,
+    String endKey,
+  ) {
+    Widget field(TextEditingController c, String key) => Expanded(
+          child: _buildModernTextField(
+            controller: c,
+            label: DynamicLanguage.key(key),
+            hintText: DynamicLanguage.key(key),
+            prefixIcon: Icons.person_outline_rounded,
+            keyboardType: TextInputType.name,
+          ),
+        );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        field(startCtrl, startKey),
+        const SizedBox(width: 12),
+        field(endCtrl, endKey),
+      ],
+    );
+  }
+
+  Widget _buildFullNamePreview() {
+    return Obx(() {
+      final name = controller.displayName.value;
+      if (name.isEmpty) return const SizedBox.shrink();
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: CustomColor.primary.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: CustomColor.primary.withValues(alpha: 0.15),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              DynamicLanguage.key(Strings.fullNamePreview),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF64748B),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              name,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: CustomColor.primary,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   // ────────────────────────────────────────────────────────────────

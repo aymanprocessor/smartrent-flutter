@@ -13,7 +13,22 @@ import '../model/profile_info_model.dart';
 class UpdateProfileController extends GetxController {
   final regController = Get.put(RegisterController());
   final firstNameController = TextEditingController();
+  final fatherNameController = TextEditingController();
+  final grandfatherNameController = TextEditingController();
   final lastNameController = TextEditingController();
+
+  List<TextEditingController> get _nameControllers => [
+        firstNameController,
+        fatherNameController,
+        grandfatherNameController,
+        lastNameController,
+      ];
+
+  /// Four-part name joined in order, skipping empty parts.
+  String get fullName => _nameControllers
+      .map((c) => c.text.trim())
+      .where((s) => s.isNotEmpty)
+      .join(' ');
   final mobileController = TextEditingController();
   final cityController = TextEditingController();
   final stateController = TextEditingController();
@@ -40,17 +55,16 @@ class UpdateProfileController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    firstNameController.addListener(_updateFormValidity);
-    lastNameController.addListener(_updateFormValidity);
+    for (final c in _nameControllers) {
+      c.addListener(_updateFormValidity);
+    }
     getProfileInfo();
   }
 
   void _updateFormValidity() {
     isFormValid.value =
-        firstNameController.text.isNotEmpty &&
-        lastNameController.text.isNotEmpty;
-    displayName.value =
-        '${firstNameController.text} ${lastNameController.text}'.trim();
+        _nameControllers.every((c) => c.text.trim().isNotEmpty);
+    displayName.value = fullName;
   }
 
   // Get Profile Info
@@ -89,8 +103,9 @@ class UpdateProfileController extends GetxController {
     var imagePaths = _profileInfoModel.data.imagePaths;
     
     firstNameController.text = userInfo.firstname;
-    lastNameController.text = userInfo.lastname;
-    zipCodeController.text = userInfo.postalCode;
+    fatherNameController.text = userInfo.fatherName;
+    grandfatherNameController.text = userInfo.grandfatherName;
+    lastNameController.text = userInfo.lastname;    zipCodeController.text = userInfo.postalCode;
     addressController.text = userInfo.address;
     cityController.text = userInfo.city;
     mobileController.text = userInfo.mobile ?? '';
@@ -99,9 +114,7 @@ class UpdateProfileController extends GetxController {
     userCity.value = userInfo.city;
     mobileCode.value = userInfo.mobileCode ?? '';
     userEmail.value = userInfo.email;
-    displayName.value = '${userInfo.firstname} ${userInfo.lastname}'.trim();
-    isFormValid.value =
-        userInfo.firstname.isNotEmpty && userInfo.lastname.isNotEmpty;
+    _updateFormValidity();
     
     LocalStorage.save(email: userInfo.email);
     if (userInfo.image != null && userInfo.image != '') {
@@ -140,9 +153,10 @@ class UpdateProfileController extends GetxController {
 
   Future<CommonSuccessModel?> updateProfile() async {
     Map<String, dynamic> inputBody = {
-      'firstname': firstNameController.text,
-      'lastname': lastNameController.text,
-      'mobile_code': mobileCode.value,
+      'firstname': firstNameController.text.trim(),
+      'father_name': fatherNameController.text.trim(),
+      'grandfather_name': grandfatherNameController.text.trim(),
+      'lastname': lastNameController.text.trim(),      'mobile_code': mobileCode.value,
       'mobile': mobileController.text,
       'city': cityController.text,
       'state': stateController.text,
@@ -214,19 +228,18 @@ class UpdateProfileController extends GetxController {
   @override
   void onClose() {
     // Remove listeners and dispose controllers to avoid callbacks after dispose
-    try {
-      firstNameController.removeListener(_updateFormValidity);
-    } catch (_) {}
-    try {
-      lastNameController.removeListener(_updateFormValidity);
-    } catch (_) {}
+    for (final c in _nameControllers) {
+      try {
+        c.removeListener(_updateFormValidity);
+      } catch (_) {}
+    }
     try {
       mobileController.removeListener(_updateFormValidity);
     } catch (_) {}
 
-    firstNameController.dispose();
-    lastNameController.dispose();
-    mobileController.dispose();
+    for (final c in _nameControllers) {
+      c.dispose();
+    }    mobileController.dispose();
     cityController.dispose();
     stateController.dispose();
     zipCodeController.dispose();

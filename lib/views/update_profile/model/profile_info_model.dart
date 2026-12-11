@@ -146,6 +146,8 @@ class Instructions {
 class UserInfo {
   int id;
   String firstname;
+  String fatherName;
+  String grandfatherName;
   String lastname;
   String username;
   String email;
@@ -167,6 +169,8 @@ class UserInfo {
   UserInfo({
     required this.id,
     required this.firstname,
+    this.fatherName = '',
+    this.grandfatherName = '',
     required this.lastname,
     required this.username,
     required this.email,
@@ -189,6 +193,8 @@ class UserInfo {
   factory UserInfo.fromJson(Map<String, dynamic> json) => UserInfo(
     id: json["id"] ?? 0,
     firstname: json["firstname"] ?? '',
+    fatherName: json["father_name"]?.toString() ?? '',
+    grandfatherName: json["grandfather_name"]?.toString() ?? '',
     lastname: json["lastname"] ?? '',
     username: json["username"] ?? '',
     email: json["email"] ?? '',
@@ -211,6 +217,8 @@ class UserInfo {
   Map<String, dynamic> toJson() => {
     "id": id,
     "firstname": firstname,
+    "father_name": fatherName,
+    "grandfather_name": grandfatherName,
     "lastname": lastname,
     "username": username,
     "email": email,

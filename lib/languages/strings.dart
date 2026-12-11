@@ -60,7 +60,10 @@ class Strings {
   static const String alreadyHaveAnAccount = "appLAlreadyHaveAnAccount";
   static const String firstName = "appLFirstName";
   static const String lastName = "appLLastName";
-  static const String PickUpLocation = "appLPickUpLocation";
+  static const String fatherName = "appLFatherName";
+  static const String grandfatherName = "appLGrandfatherName";
+  static const String nameAsInId = "appLNameAsInId";
+  static const String fullNamePreview = "appLFullNamePreview";  static const String PickUpLocation = "appLPickUpLocation";
   static const String writeHere = "appLWriteHere";
   static const String destination = "appLDestination";
   static const String distance = "appLDistance";

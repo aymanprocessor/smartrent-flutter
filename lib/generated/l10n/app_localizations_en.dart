@@ -186,6 +186,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLLastName => 'Last Name';
 
   @override
+  String get appLFatherName => 'Father\'s Name';
+
+  @override
+  String get appLGrandfatherName => 'Grandfather\'s Name';
+
+  @override
+  String get appLNameAsInId =>
+      'Enter your name exactly as it appears on your National ID / Iqama';
+
+  @override
+  String get appLFullNamePreview => 'Full name';
+
+  @override
   String get appLPickUpLocation => 'Pick Up Location';
 
   @override
