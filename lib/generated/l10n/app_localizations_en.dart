@@ -186,6 +186,108 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLLastName => 'Last Name';
 
   @override
+  String get appLFatherName => 'Father\'s Name';
+
+  @override
+  String get appLGrandfatherName => 'Grandfather\'s Name';
+
+  @override
+  String get appLNameAsInId =>
+      'Enter your name exactly as it appears on your National ID / Iqama';
+
+  @override
+  String get appLBirthDate => 'Date of Birth';
+
+  @override
+  String get appLBirthDateRequired => 'Please select your date of birth';
+
+  @override
+  String get appLFourPartNameRequired =>
+      'Please enter your full four-part name';
+
+  @override
+  String get appLIdAndLicense => 'ID & Driving License';
+
+  @override
+  String get appLNationalIdNumber => 'National ID / Iqama No.';
+
+  @override
+  String get appLNationalIdNumberHint => 'Enter ID or Iqama number';
+
+  @override
+  String get appLInvalidNationalId =>
+      'ID number must be 10 digits starting with 1 or 2';
+
+  @override
+  String get appLLicenseExpiryDate => 'License Expiry Date';
+
+  @override
+  String get appLLicenseValid => 'Valid';
+
+  @override
+  String get appLLicenseExpiringSoon => 'Expiring soon';
+
+  @override
+  String get appLLicenseExpired => 'Expired';
+
+  @override
+  String get appLSelectDate => 'Select date';
+
+  @override
+  String get appLDistrict => 'District';
+
+  @override
+  String get appLTooManyAttempts =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get appLFullName => 'Full name';
+
+  @override
+  String get appLNotProvided => 'Not added';
+
+  @override
+  String get appLDeleteAccount => 'Delete account';
+
+  @override
+  String get appLMyProfile => 'My Profile';
+
+  @override
+  String get appLChange => 'Change';
+
+  @override
+  String get appLChangeMobileTitle => 'Change mobile number';
+
+  @override
+  String get appLChangeMobileDesc =>
+      'We\'ll send a verification code to your new number to confirm it\'s yours.';
+
+  @override
+  String get appLNewMobileNumber => 'New mobile number';
+
+  @override
+  String get appLSaudiMobileHint => '9 digits starting with 5';
+
+  @override
+  String get appLEnterCodeSentTo => 'Enter the 6-digit code sent to';
+
+  @override
+  String get appLEditNumber => 'Edit number';
+
+  @override
+  String get appLResendCodeIn => 'Resend code in';
+
+  @override
+  String get appLSecondsShort => 's';
+
+  @override
+  String get appLMobileChangedSuccess => 'Mobile number updated successfully';
+
+  @override
+  String get appLMobileVerifiedOnly =>
+      'Changing it requires a verification code';
+
+  @override
   String get appLPickUpLocation => 'Pick Up Location';
 
   @override
@@ -222,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLPickUpTime => 'Pick Up Time';
 
   @override
-  String get appLEmailAddress => 'Email Address';
+  String get appLEmailAddress => 'Email';
 
   @override
   String get appLPassword => 'Password';
@@ -314,7 +416,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLSelectYear => 'Select Year';
 
   @override
-  String get appLPhone => 'Phone';
+  String get appLPhone => 'Mobile';
 
   @override
   String get appLAddress => 'Address';
@@ -1255,4 +1357,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLOutOfDeliveryRange => 'Out of delivery range';
+
+  @override
+  String get appLAddFundsToWallet => 'Add funds to your wallet';
+
+  @override
+  String get appLContinueToPayment => 'Continue to Payment';
+
+  @override
+  String get appLSaudiRiyal => 'Saudi Riyal';
+
+  @override
+  String get appLSarShort => 'SAR';
+
+  @override
+  String get appLAmountRequired => 'Amount is required';
+
+  @override
+  String get appLEnterValidNumber => 'Please enter a valid number';
+
+  @override
+  String get appLMinTopUpAmount => 'Minimum amount is 1';
+
+  @override
+  String get appLMaxTopUpAmount => 'Maximum amount is 50,000';
+
+  @override
+  String get appLHello => 'Hello';
+
+  @override
+  String get appLWelcomeGuest => 'Welcome';
+
+  @override
+  String get appLNationalIdNumberRequired => 'National ID number is required';
+
+  @override
+  String get appLLicenseExpiryRequired =>
+      'Driving licence expiry date is required';
+
+  @override
+  String get appLCompleteIdLicenseToBook =>
+      'Add your National ID number and a valid licence expiry date to book';
+
+  @override
+  String get appLCityRequired => 'City is required';
+
+  @override
+  String get appLAddressRequired => 'Address is required';
+
+  @override
+  String get appLAddressHint => 'Street, building number';
+
+  @override
+  String get appLLicenseExpiryMustBeFuture =>
+      'Licence expiry date must be in the future';
+
+  @override
+  String get appLBookingConfirmedTitle => 'Booking Confirmed!';
+
+  @override
+  String get appLActionRequired => 'Action Required';
+
+  @override
+  String get appLBookingConfirmedMessage =>
+      'Your booking has been confirmed successfully!';
 }

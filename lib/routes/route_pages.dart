@@ -18,11 +18,6 @@ class RoutePageList {
       page: () => const ProfileCompletionScreen(),
       binding: ProfileCompletionBinding(),
     ),
-    GetPage(
-      name: Routes.kycSubmissionScreen,
-      page: () => const KycSubmissionScreen(),
-      binding: KycSubmissionBinding(),
-    ),
     // OTP verification routes removed
     GetPage(
       name: Routes.change_passwordScreen,
@@ -38,6 +33,11 @@ class RoutePageList {
       name: Routes.update_profileScreen,
       page: () => const UpdateProfileScreen(),
       binding: UpdateProfileBinding(),
+    ),
+    GetPage(
+      name: Routes.profileViewScreen,
+      page: () => const ProfileViewScreen(),
+      binding: ProfileViewBinding(),
     ),
     GetPage(
       name: Routes.bookingScreen,

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'dart:io';
 import 'package:carbo/base/utils/basic_import.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,9 +14,60 @@ import '../model/profile_info_model.dart';
 class UpdateProfileController extends GetxController {
   final regController = Get.put(RegisterController());
   final firstNameController = TextEditingController();
+  final fatherNameController = TextEditingController();
+  final grandfatherNameController = TextEditingController();
   final lastNameController = TextEditingController();
+
+  List<TextEditingController> get _nameControllers => [
+    firstNameController,
+    fatherNameController,
+    grandfatherNameController,
+    lastNameController,
+  ];
+
+  /// Four-part name joined in order, skipping empty parts.
+  String get fullName => _nameControllers
+      .map((c) => c.text.trim())
+      .where((s) => s.isNotEmpty)
+      .join(' ');
   final mobileController = TextEditingController();
+  final emailController = TextEditingController();
+  final nationalIdController = TextEditingController();
+  final districtController = TextEditingController();
   final cityController = TextEditingController();
+
+  /// Required. Picker limits it to 18+ (minimum driving age in KSA).
+  final birthDate = Rxn<DateTime>();
+
+  /// Optional.
+  final licenseExpiryDate = Rxn<DateTime>();
+
+  static final _idRegex = RegExp(r'^[12]\d{9}$');
+  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  /// Returns a [Strings] key describing the first problem, or null if valid.
+  String? validateForm() {
+    if (_nameControllers.any((c) => c.text.trim().isEmpty)) {
+      return Strings.fourPartNameRequired;
+    }
+    if (birthDate.value == null) return Strings.birthDateRequired;
+    final id = nationalIdController.text.trim();
+    if (id.isEmpty) return Strings.nationalIdNumberRequired;
+    if (!_idRegex.hasMatch(id)) return Strings.invalidNationalId;
+    if (licenseExpiryDate.value == null) return Strings.licenseExpiryRequired;
+    if (!licenseExpiryDate.value!
+        .isAfter(DateUtils.dateOnly(DateTime.now()))) {
+      return Strings.licenseExpiryMustBeFuture;
+    }
+    final email = emailController.text.trim();
+    if (email.isNotEmpty && !_emailRegex.hasMatch(email)) {
+      return Strings.invalidEmail;
+    }
+    return null;
+  }
+
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   final stateController = TextEditingController();
   final zipCodeController = TextEditingController();
   final addressController = TextEditingController();
@@ -27,12 +79,15 @@ class UpdateProfileController extends GetxController {
 
   RxString countrySelectMethod = ''.obs;
   RxString userEmail = ''.obs;
+
+  /// Saved mobile (shown in the header; not the live text field).
+  final userMobile = ''.obs;
   RxString userCountry = Strings.locationNotAbleAble.obs;
   RxString userCity = ''.obs;
   RxString mobileCode = ''.obs;
   RxBool isAvailableUserImage = false.obs;
   RxString userImage = ''.obs;
-  
+
   // Image paths for upload
   RxString imagePath = ''.obs;
   RxBool isImagePathSet = false.obs;
@@ -40,17 +95,31 @@ class UpdateProfileController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    firstNameController.addListener(_updateFormValidity);
-    lastNameController.addListener(_updateFormValidity);
+    for (final c in _validatedControllers) {
+      c.addListener(_updateFormValidity);
+    }
     getProfileInfo();
   }
 
+  /// Every text field that affects [validateForm].
+  List<TextEditingController> get _validatedControllers => [
+    ..._nameControllers,
+    mobileController,
+    nationalIdController,
+    emailController,
+  ];
+
+  /// First validation problem (Strings key), null when the form is valid.
+  /// Drives the disabled state + hint under the update button.
+  final formError = RxnString();
+
+  /// Called by the UI after a date is picked.
+  void onDateChanged() => _updateFormValidity();
+
   void _updateFormValidity() {
-    isFormValid.value =
-        firstNameController.text.isNotEmpty &&
-        lastNameController.text.isNotEmpty;
-    displayName.value =
-        '${firstNameController.text} ${lastNameController.text}'.trim();
+    formError.value = validateForm();
+    isFormValid.value = formError.value == null;
+    displayName.value = fullName;
   }
 
   // Get Profile Info
@@ -63,6 +132,61 @@ class UpdateProfileController extends GetxController {
   ProfileInfoModel get profileInfoModel => _profileInfoModel;
 
   Future<ProfileInfoModel?> getProfileInfo() async {
+    final res = await _getProfileInfo();
+    // The profile API no longer includes countries → load them separately.
+    if (countryList.isEmpty && !isClosed) await _loadCountries();
+    return res;
+  }
+
+  /// English name / title → display title (Arabic when app is Arabic).
+  String _countryTitle(String v) {
+    for (final c in countryList) {
+      if (c.name == v || c.nameAr == v) return c.title;
+    }
+    return v;
+  }
+
+  /// Display title → English name to store on the server.
+  String _countryName(String v) {
+    for (final c in countryList) {
+      if (c.title == v || c.name == v || c.nameAr == v) return c.name;
+    }
+    return v;
+  }
+
+  Future<void> _loadCountries() async {
+    await RequestProcess().request<List<Country>>(
+      fromJson: (json) => ((json['data']?['countries'] as List?) ?? const [])
+          .whereType<Map>()
+          .map(
+            (e) => Country(
+              id: int.tryParse('${e['id']}') ?? 0,
+              name: '${e['name'] ?? ''}',
+              mobileCode: '${e['mobile_code'] ?? ''}',
+              // /settings/countries returns only id, name, mobile_code.
+              currencyName: '${e['currency_name'] ?? ''}',
+              currencyCode: '${e['currency_code'] ?? ''}',
+              currencySymbol: '${e['currency_symbol'] ?? ''}',
+              nameAr: '${e['name_ar'] ?? ''}',
+            ),
+          )
+          .toList(),
+      apiEndpoint: ApiEndpoint.getAllCountry,
+      isLoading: _isLoading,
+      showErrorMessage: false,
+      onSuccess: (list) {
+        if (list == null || isClosed) return;
+        countryList
+          ..clear()
+          ..addAll(list);
+        // Stored value is the English name; the dropdown shows/sets titles.
+        countrySelectMethod.value = _countryTitle(countrySelectMethod.value);
+        update();
+      },
+    );
+  }
+
+  Future<ProfileInfoModel?> _getProfileInfo() async {
     try {
       return await RequestProcess().request<ProfileInfoModel>(
         fromJson: ProfileInfoModel.fromJson,
@@ -87,22 +211,28 @@ class UpdateProfileController extends GetxController {
   void _setProfileData() {
     var userInfo = _profileInfoModel.data.userInfo;
     var imagePaths = _profileInfoModel.data.imagePaths;
-    
+
     firstNameController.text = userInfo.firstname;
+    fatherNameController.text = userInfo.fatherName;
+    grandfatherNameController.text = userInfo.grandfatherName;
     lastNameController.text = userInfo.lastname;
+    emailController.text = userInfo.email;
+    nationalIdController.text = userInfo.nationalIdNumber;
+    districtController.text = userInfo.district;
+    birthDate.value = DateTime.tryParse(userInfo.birthDate);
+    licenseExpiryDate.value = DateTime.tryParse(userInfo.licenseExpiryDate);
     zipCodeController.text = userInfo.postalCode;
     addressController.text = userInfo.address;
     cityController.text = userInfo.city;
     mobileController.text = userInfo.mobile ?? '';
     stateController.text = userInfo.state;
-    countrySelectMethod.value = userInfo.country;
+    countrySelectMethod.value = _countryTitle(userInfo.country);
     userCity.value = userInfo.city;
     mobileCode.value = userInfo.mobileCode ?? '';
     userEmail.value = userInfo.email;
-    displayName.value = '${userInfo.firstname} ${userInfo.lastname}'.trim();
-    isFormValid.value =
-        userInfo.firstname.isNotEmpty && userInfo.lastname.isNotEmpty;
-    
+    userMobile.value = userInfo.mobile ?? '';
+    _updateFormValidity();
+
     LocalStorage.save(email: userInfo.email);
     if (userInfo.image != null && userInfo.image != '') {
       userImage.value =
@@ -140,21 +270,28 @@ class UpdateProfileController extends GetxController {
 
   Future<CommonSuccessModel?> updateProfile() async {
     Map<String, dynamic> inputBody = {
-      'firstname': firstNameController.text,
-      'lastname': lastNameController.text,
-      'mobile_code': mobileCode.value,
-      'mobile': mobileController.text,
+      'firstname': firstNameController.text.trim(),
+      'father_name': fatherNameController.text.trim(),
+      'grandfather_name': grandfatherNameController.text.trim(),
+      'lastname': lastNameController.text.trim(),
+      'birth_date': birthDate.value != null ? _ymd(birthDate.value!) : '',
+      'national_id_number': nationalIdController.text.trim(),
+      'license_expiry_date': licenseExpiryDate.value != null
+          ? _ymd(licenseExpiryDate.value!)
+          : '',
+      'email': emailController.text.trim(),
+      'district': districtController.text.trim(),
       'city': cityController.text,
       'state': stateController.text,
       'zip_code': zipCodeController.text,
       'address': addressController.text,
-      'country': countrySelectMethod.value,
+      'country': _countryName(countrySelectMethod.value),
     };
 
     // Prepare file fields and paths
     List<String> fieldList = [];
     List<String> pathList = [];
-    
+
     if (isImagePathSet.value) {
       fieldList.add('image');
       pathList.add(imagePath.value);
@@ -191,16 +328,16 @@ class UpdateProfileController extends GetxController {
       maxWidth: 1024,
       maxHeight: 1024,
     );
-    
+
     if (image != null) {
       final file = File(image.path);
       final fileSize = await file.length();
-      
+
       if (fileSize > 5 * 1024 * 1024) {
         CustomSnackBar.error('File size must be less than 5MB');
         return;
       }
-      
+
       imagePath.value = image.path;
       isImagePathSet.value = true;
     }
@@ -214,19 +351,19 @@ class UpdateProfileController extends GetxController {
   @override
   void onClose() {
     // Remove listeners and dispose controllers to avoid callbacks after dispose
-    try {
-      firstNameController.removeListener(_updateFormValidity);
-    } catch (_) {}
-    try {
-      lastNameController.removeListener(_updateFormValidity);
-    } catch (_) {}
-    try {
-      mobileController.removeListener(_updateFormValidity);
-    } catch (_) {}
+    for (final c in _validatedControllers) {
+      try {
+        c.removeListener(_updateFormValidity);
+      } catch (_) {}
+    }
 
-    firstNameController.dispose();
-    lastNameController.dispose();
+    for (final c in _nameControllers) {
+      c.dispose();
+    }
     mobileController.dispose();
+    emailController.dispose();
+    nationalIdController.dispose();
+    districtController.dispose();
     cityController.dispose();
     stateController.dispose();
     zipCodeController.dispose();

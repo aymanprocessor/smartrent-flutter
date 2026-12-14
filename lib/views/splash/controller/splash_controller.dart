@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../base/api/model/next_action_response.dart';
+import '../../../base/api/services/profile_kyc_service.dart';
 import '../../../base/utils/local_storage.dart';
 import '../../../base/utils/navigator_plug.dart';
 import '../../../base/services/realtime_service.dart';
@@ -43,11 +45,22 @@ class SplashController extends GetxController {
       }
 
     if (LocalStorage.isLoggedIn) {
-      // Reconnect to realtime service if user is logged in
-      // User exists, navigate to dashboard
-      Get.offAndToNamed(Routes.dashboardScreen);
+      _routeLoggedInUser();
     } else {
       // User doesn't exist, navigate to dashboard screen
+      Get.offAndToNamed(Routes.dashboardScreen);
+    }
+  }
+
+  /// Logged-in users who never finished onboarding go back to the
+  /// mandatory profile-completion screen. If the status call fails
+  /// (offline, server down) we don't block them: go to the dashboard.
+  Future<void> _routeLoggedInUser() async {
+    final status = await ProfileKycService.getProfileStatus();
+    if (isClosed) return;
+    if (status?.data?.nextAction == NextAction.completeProfile) {
+      Get.offAllNamed(Routes.profileCompletionScreen);
+    } else {
       Get.offAndToNamed(Routes.dashboardScreen);
     }
   }

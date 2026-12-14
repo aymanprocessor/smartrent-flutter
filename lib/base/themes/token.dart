@@ -13,7 +13,18 @@ part 'themes.dart';
 final ThemeData lightThemeData = ThemeData.light().copyWith(
   primaryColor: CustomColor.primary,
   dividerColor: Colors.transparent,
-  colorScheme: ColorScheme.light(tertiary: CustomColor.tertiary),
+  // Without primary/secondary, Material falls back to its default purple
+  // (text selection, cursor handles, switches, progress indicators…).
+  colorScheme: ColorScheme.light(
+    primary: CustomColor.primary,
+    secondary: CustomColor.primary,
+    tertiary: CustomColor.tertiary,
+  ),
+  textSelectionTheme: TextSelectionThemeData(
+    cursorColor: CustomColor.primary,
+    selectionColor: CustomColor.primary.withValues(alpha: 0.22),
+    selectionHandleColor: CustomColor.primary,
+  ),
   scaffoldBackgroundColor: CustomColor.background,
   appBarTheme: AppBarTheme(systemOverlayStyle: SystemUiOverlayStyle.light),
   textTheme: ThemeData.light().textTheme.apply(

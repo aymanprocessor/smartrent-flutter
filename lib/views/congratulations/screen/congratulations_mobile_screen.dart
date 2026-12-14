@@ -362,14 +362,14 @@ class _BottomCard extends StatelessWidget {
 
             // Status pill
             _StatusPill(
-              label: ctrl.congratulationDetails.value.type,
+              label: DynamicLanguage.key(isSuccess ? Strings.success : Strings.error),
               isSuccess: isSuccess,
             ),
             const SizedBox(height: _S.md),
 
             // Headline
             Text(
-              isSuccess ? 'Booking Confirmed!' : 'Action Required',
+              DynamicLanguage.key(isSuccess ? Strings.bookingConfirmedTitle : Strings.actionRequired),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 28,
@@ -383,7 +383,7 @@ class _BottomCard extends StatelessWidget {
 
             // Message
             Text(
-              ctrl.congratulationDetails.value.details,
+              _localizedDetails(ctrl.congratulationDetails.value.details, isSuccess),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 14.5,

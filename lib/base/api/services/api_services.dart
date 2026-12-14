@@ -18,6 +18,7 @@ class ApiServices {
     bool showSuccessMessage = false,
     bool showErrorMessage = true,
     String tostTitle = 'Success',
+    void Function(int statusCode, Map<String, dynamic> body)? onHttpError,
   }) async {
     try {
       Map<String, dynamic>? mapResponse;
@@ -28,6 +29,7 @@ class ApiServices {
           body ?? {},
           code: statusCode,
           showErrorMessage: showErrorMessage,
+          onHttpError: onHttpError,
         );
       } else if (method == 'GET') {
         mapResponse = await ApiMethod(isBasic: isBasic).get(

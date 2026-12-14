@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../base/utils/basic_import.dart';
 import '../../../base/api/services/basic_services.dart';
@@ -15,7 +14,6 @@ import '../widget/extension_banner.dart';
 import '../widget/extension_preview_sheet.dart';
 import '../controller/extension_controller.dart';
 import '../../../base/widgets/app_cached_image.dart';
-import '../../../base/widgets/custom_snackbar.dart';
 
 import '../../../base/localization/dynamic_language_shim.dart';
 

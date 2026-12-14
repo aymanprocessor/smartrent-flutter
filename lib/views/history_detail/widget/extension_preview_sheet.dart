@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
 
 import '../../../base/api/services/basic_services.dart';
 import '../../../base/localization/dynamic_language_shim.dart';
 import '../../../base/utils/basic_import.dart';
 import '../../../base/utils/currency_formatter.dart';
-import '../../../base/utils/dimensions.dart';
 import '../../../routes/routes.dart';
 import '../controller/extension_controller.dart';
 import '../model/extension_preview_model.dart';

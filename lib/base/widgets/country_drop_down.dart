@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'marquee_text.dart';
 import '../utils/basic_import.dart';
 
 abstract class CountryDropdownModel {
@@ -262,15 +263,19 @@ class _CountryDropDownState<T> extends State<CountryDropDown<T>>
       child: Column(
         crossAxisAlignment: crossStart,
         children: [
-          TextWidget(
-            padding: EdgeInsets.only(
-              bottom: Dimensions.spaceBetweenInputTitleAndBox * 0.8,
+          // Empty label → no title row (and no gap above the box).
+          if (widget.label.isNotEmpty)
+            TextWidget(
+              padding: EdgeInsets.only(
+                bottom: Dimensions.spaceBetweenInputTitleAndBox * 0.8,
+              ),
+              fontSize: Dimensions.titleMedium * 0.9,
+              widget.label,
+              style: CustomStyle.labelSmall.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+              color: Color(0xfff1D1D1D),
             ),
-            fontSize: Dimensions.titleMedium * 0.9,
-            widget.label,
-            style: CustomStyle.labelSmall.copyWith(fontWeight: FontWeight.w500),
-            color: Color(0xfff1D1D1D),
-          ),
 
           // if (widget.label != '')
           //   Column(
@@ -329,16 +334,22 @@ class _CountryDropDownState<T> extends State<CountryDropDown<T>>
                                       Sizes.height.v5,
                                     ],
                                   ),
-                                TextWidget(
-                                  widget.selectMethod.value,
-                                  typographyStyle: TypographyStyle.titleMedium,
-                                  style: CustomStyle.titleMedium.copyWith(
-                                    fontSize: Dimensions.titleSmall,
-                                    color:
-                                        widget.labelColor ??
-                                        (isDropdownOpened
-                                            ? CustomColor.primary
-                                            : null),
+                                // Long names (e.g. Arabic country names)
+                                // scroll instead of wrapping/overflowing.
+                                MarqueeText(
+                                  child: TextWidget(
+                                    widget.selectMethod.value,
+                                    maxLines: 1,
+                                    typographyStyle:
+                                        TypographyStyle.titleMedium,
+                                    style: CustomStyle.titleMedium.copyWith(
+                                      fontSize: Dimensions.titleSmall,
+                                      color:
+                                          widget.labelColor ??
+                                          (isDropdownOpened
+                                              ? CustomColor.primary
+                                              : null),
+                                    ),
                                   ),
                                 ),
                               ],

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
 import '../../../assets/assets.dart';
 import '../../../base/utils/basic_import.dart';
 import '../../../base/widgets/divider.dart';

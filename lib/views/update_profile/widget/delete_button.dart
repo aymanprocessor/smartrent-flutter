@@ -15,15 +15,17 @@ class DeleteButton extends GetView<UpdateProfileController> {
             borderRadius: BorderRadius.circular(_R.xs),
           ),
         ),
-        icon: const Icon(Icons.delete_outline_rounded,
-            color: _C.white, size: 20),
+        icon: const Icon(
+          Icons.delete_outline_rounded,
+          color: _C.white,
+          size: 20,
+        ),
         onPressed: () {
           showModalBottomSheet(
             context: context,
             backgroundColor: Colors.transparent,
             shape: const RoundedRectangleBorder(
-              borderRadius:
-                  BorderRadius.vertical(top: Radius.circular(_R.lg)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(_R.lg)),
             ),
             builder: (BuildContext ctx) {
               return const DeletePop();

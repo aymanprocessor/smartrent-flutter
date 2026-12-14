@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -144,6 +145,20 @@ class _PaymentWebViewState extends State<PaymentWebView> {
             onConsoleMessage: (controller, consoleMessage) {
               print('=== CONSOLE [${consoleMessage.messageLevel}] ===');
               print('Message: ${consoleMessage.message}');
+            },
+            // Debug only: accept the self-signed cert of the local dev server.
+            onReceivedServerTrustAuthRequest: (controller, challenge) async {
+              final host = challenge.protectionSpace.host;
+              final isLocal = host == 'localhost' ||
+                  host == '127.0.0.1' ||
+                  host == '10.0.2.2' ||
+                  host.startsWith('192.168.') ||
+                  host.startsWith('10.');
+              return ServerTrustAuthResponse(
+                action: kDebugMode && isLocal
+                    ? ServerTrustAuthResponseAction.PROCEED
+                    : ServerTrustAuthResponseAction.CANCEL,
+              );
             },
             onReceivedError: (controller, request, error) {
               print('=== RECEIVED ERROR ===');

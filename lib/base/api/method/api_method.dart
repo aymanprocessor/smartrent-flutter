@@ -51,6 +51,13 @@ dynamic _parseJsonResponse(http.Response response) {
   }
 }
 
+/// Message to show when the server's error body can't be parsed.
+/// Returns a [Strings] key (the snackbar translates it).
+String _fallbackErrorMessage(int statusCode) {
+  if (statusCode == 429) return Strings.tooManyAttempts;
+  return Strings.serverError;
+}
+
 Map<String, String> basicHeaderInfo() {
   return {
     HttpHeaders.acceptHeader: "application/json",
@@ -195,7 +202,9 @@ class ApiMethod {
             'URL: $url\n'
             'Parse Error: $e',
           );
-          if (showErrorMessage) CustomSnackBar.error(Strings.serverError);
+          if (showErrorMessage) {
+            CustomSnackBar.error(_fallbackErrorMessage(response.statusCode));
+          }
         }
 
         return null;
@@ -251,6 +260,10 @@ class ApiMethod {
     int duration = 120,
     bool showResult = true,
     bool showErrorMessage = true,
+
+    /// Called with the status code and decoded body when the request fails
+    /// with a JSON error (e.g. 429 → `data.retry_after`).
+    void Function(int statusCode, Map<String, dynamic> body)? onHttpError,
   }) async {
     try {
       log.i(
@@ -356,6 +369,9 @@ class ApiMethod {
         try {
           final decoded = _parseJsonResponse(response);
           log.e('Error Response Decoded: $decoded');
+          if (onHttpError != null && decoded is Map<String, dynamic>) {
+            onHttpError(response.statusCode, decoded);
+          }
           ErrorResponse res = ErrorResponse.fromJson(decoded);
           if (isMaintenance) {
           } else {
@@ -369,7 +385,9 @@ class ApiMethod {
             'URL: $url\n'
             'Parse Error: $e',
           );
-          if (showErrorMessage) CustomSnackBar.error(Strings.serverError);
+          if (showErrorMessage) {
+            CustomSnackBar.error(_fallbackErrorMessage(response.statusCode));
+          }
         }
 
         return null;
@@ -499,7 +517,9 @@ class ApiMethod {
             'Parse Error: $e\n'
             'Raw Response: ${jsonData.body}',
           );
-          if (!isMaintenance) CustomSnackBar.error(Strings.serverError);
+          if (!isMaintenance) {
+            CustomSnackBar.error(_fallbackErrorMessage(jsonData.statusCode));
+          }
         }
 
         return null;
@@ -671,7 +691,9 @@ class ApiMethod {
             'Parse Error: $e\n'
             'Raw Response: ${jsonData.body}',
           );
-          if (!isMaintenance) CustomSnackBar.error(Strings.serverError);
+          if (!isMaintenance) {
+            CustomSnackBar.error(_fallbackErrorMessage(jsonData.statusCode));
+          }
         }
 
         return null;

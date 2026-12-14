@@ -1,13 +1,12 @@
+import '../../../base/localization/i18n_service.dart';
+
 import '../../../base/widgets/country_drop_down.dart';
 
 class ProfileInfoModel {
   Message message;
   Data data;
 
-  ProfileInfoModel({
-    required this.message,
-    required this.data,
-  });
+  ProfileInfoModel({required this.message, required this.data});
 
   factory ProfileInfoModel.fromJson(Map<String, dynamic> json) =>
       ProfileInfoModel(
@@ -27,14 +26,12 @@ class Message {
   Message({required this.success});
 
   factory Message.fromJson(Map<String, dynamic> json) => Message(
-    success: json["success"] is List 
+    success: json["success"] is List
         ? List<String>.from(json["success"].map((x) => x.toString()))
         : [json["success"].toString()],
   );
 
-  Map<String, dynamic> toJson() => {
-    "success": success,
-  };
+  Map<String, dynamic> toJson() => {"success": success};
 }
 
 class Data {
@@ -63,7 +60,8 @@ class Data {
     "instructions": instructions.toJson(),
     "user_info": userInfo.toJson(),
     "image_paths": imagePaths.toJson(),
-    if (countries != null) "countries": List<dynamic>.from(countries!.map((x) => x.toJson())),
+    if (countries != null)
+      "countries": List<dynamic>.from(countries!.map((x) => x.toJson())),
   };
 }
 
@@ -75,7 +73,12 @@ class Country implements CountryDropdownModel {
   String currencyCode;
   String currencySymbol;
 
+  /// Arabic display name (from /settings/countries). [name] stays English:
+  /// it is the value stored on the server.
+  String nameAr;
+
   Country({
+    this.nameAr = '',
     required this.id,
     required this.name,
     required this.mobileCode,
@@ -91,6 +94,7 @@ class Country implements CountryDropdownModel {
     currencyName: json["currency_name"],
     currencyCode: json["currency_code"],
     currencySymbol: json["currency_symbol"],
+    nameAr: json["name_ar"]?.toString() ?? '',
   );
 
   Map<String, dynamic> toJson() => {
@@ -102,8 +106,10 @@ class Country implements CountryDropdownModel {
     "currency_symbol": currencySymbol,
   };
 
+  /// Shown in the dropdown: Arabic when the app is in Arabic.
   @override
-  String get title => name;
+  String get title =>
+      (I18n.currentLocale.languageCode == 'ar' && nameAr.isNotEmpty) ? nameAr : name;
 }
 
 class ImagePaths {
@@ -135,10 +141,9 @@ class Instructions {
 
   Instructions({required this.kycVerified});
 
-  factory Instructions.fromJson(Map<String, dynamic> json) =>
-      Instructions(
-        kycVerified: json["kyc_verified"]?.toString() ?? 'Status not available',
-      );
+  factory Instructions.fromJson(Map<String, dynamic> json) => Instructions(
+    kycVerified: json["kyc_verified"]?.toString() ?? 'Status not available',
+  );
 
   Map<String, dynamic> toJson() => {"kyc_verified": kycVerified};
 }
@@ -146,7 +151,13 @@ class Instructions {
 class UserInfo {
   int id;
   String firstname;
+  String fatherName;
+  String grandfatherName;
   String lastname;
+  String birthDate;
+  String nationalIdNumber;
+  String licenseExpiryDate;
+  String district;
   String username;
   String email;
   String? mobileCode;
@@ -167,7 +178,13 @@ class UserInfo {
   UserInfo({
     required this.id,
     required this.firstname,
+    this.fatherName = '',
+    this.grandfatherName = '',
     required this.lastname,
+    this.birthDate = '',
+    this.nationalIdNumber = '',
+    this.licenseExpiryDate = '',
+    this.district = '',
     required this.username,
     required this.email,
     this.mobileCode,
@@ -189,7 +206,13 @@ class UserInfo {
   factory UserInfo.fromJson(Map<String, dynamic> json) => UserInfo(
     id: json["id"] ?? 0,
     firstname: json["firstname"] ?? '',
+    fatherName: json["father_name"]?.toString() ?? '',
+    grandfatherName: json["grandfather_name"]?.toString() ?? '',
     lastname: json["lastname"] ?? '',
+    birthDate: json["birth_date"]?.toString() ?? '',
+    nationalIdNumber: json["national_id_number"]?.toString() ?? '',
+    licenseExpiryDate: json["license_expiry_date"]?.toString() ?? '',
+    district: json["district"]?.toString() ?? '',
     username: json["username"] ?? '',
     email: json["email"] ?? '',
     mobileCode: json["mobile_code"],
@@ -205,13 +228,21 @@ class UserInfo {
     state: json["state"] ?? '',
     postalCode: json["postal_code"] ?? '',
     address: json["address"] ?? '',
-    kyc: json["kyc"] != null ? Kyc.fromJson(json["kyc"]) : Kyc(data: {}, rejectReason: ''),
+    kyc: json["kyc"] != null
+        ? Kyc.fromJson(json["kyc"])
+        : Kyc(data: {}, rejectReason: ''),
   );
 
   Map<String, dynamic> toJson() => {
     "id": id,
     "firstname": firstname,
+    "father_name": fatherName,
+    "grandfather_name": grandfatherName,
     "lastname": lastname,
+    "birth_date": birthDate,
+    "national_id_number": nationalIdNumber,
+    "license_expiry_date": licenseExpiryDate,
+    "district": district,
     "username": username,
     "email": email,
     "mobile_code": mobileCode,

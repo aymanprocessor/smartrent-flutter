@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -10,11 +11,24 @@ void configureHttpClient() {
 class _CustomHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
-    return super.createHttpClient(context)
+    final client = super.createHttpClient(context)
       ..connectionTimeout = const Duration(seconds: 60)
       ..idleTimeout = const Duration(seconds: 60);
+    // Local dev only: trust the self-signed Laragon cert on private LAN hosts.
+    // Never active in release builds.
+    if (kDebugMode) {
+      client.badCertificateCallback = (cert, host, port) => _isLocalDevHost(host);
+    }
+    return client;
   }
 }
+
+bool _isLocalDevHost(String host) =>
+    host == 'localhost' ||
+    host == '127.0.0.1' ||
+    host == '10.0.2.2' ||
+    host.startsWith('192.168.') ||
+    host.startsWith('10.');
 
 /// Widget for loading images with retry logic
 class RetryableNetworkImage extends StatefulWidget {

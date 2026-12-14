@@ -14,7 +14,6 @@ import '../bindings/history_binding.dart';
 import '../bindings/login_binding.dart';
 import '../bindings/otp_login_binding.dart';
 import '../bindings/profile_completion_binding.dart';
-import '../bindings/kyc_submission_binding.dart';
 import '../bindings/new_password_binding.dart';
 import '../bindings/notification_binding.dart';
 import '../bindings/onboard_binding.dart';
@@ -27,6 +26,7 @@ import '../bindings/reset_password_binding.dart';
 import '../bindings/setting_binding.dart';
 import '../bindings/splash_binding.dart';
 import '../bindings/update_profile_binding.dart';
+import '../bindings/profile_view_binding.dart';
 // mobile_otp binding removed
 import '../views/auth/change_password/screen/change_password_screen.dart';
 import '../views/auth/login/screen/login_screen.dart';
@@ -48,8 +48,8 @@ import '../views/product_details/screen/product_details_screen.dart';
 import '../views/setting/screen/setting_screen.dart';
 import '../views/splash/screen/splash_screen.dart';
 import '../views/update_profile/screen/update_profile_screen.dart';
+import '../views/profile_view/screen/profile_view_screen.dart';
 import '../views/profile_completion/screen/profile_completion_screen.dart';
-import '../views/kyc_submission/screen/kyc_submission_screen.dart';
 import '../views/wallet/wallet_screen.dart';
 
 part '../routes/route_pages.dart';
@@ -75,6 +75,7 @@ class Routes {
   static const String new_passwordScreen = '/new_passwordScreen';
   static const String bookingScreen = '/bookingScreen';
   static const String update_profileScreen = '/update_profileScreen';
+  static const String profileViewScreen = '/profileViewScreen';
   static const String previewScreen = '/previewScreen';
   static const String change_passwordScreen = '/change_passwordScreen';
   static const String congratulationScreen = '/congratulationScreen';
@@ -89,7 +90,6 @@ class Routes {
   static const String RePaymentManualField = '/RePaymentManualField';
   static const String settingScreen = '/settingScreen';
   static const String profileCompletionScreen = '/profileCompletionScreen';
-  static const String kycSubmissionScreen = '/kycSubmissionScreen';
   static const String vendorCarsScreen = '/vendorCarsScreen';
   static const String notificationScreentest = '/notificationScreentest';
   static const String bookingPaymentScreen = '/bookingPaymentScreen';

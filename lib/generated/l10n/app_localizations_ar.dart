@@ -186,6 +186,106 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLLastName => 'اسم العائلة';
 
   @override
+  String get appLFatherName => 'اسم الأب';
+
+  @override
+  String get appLGrandfatherName => 'اسم الجد';
+
+  @override
+  String get appLNameAsInId =>
+      'اكتب اسمك كما هو مدوَّن في الهوية الوطنية أو الإقامة';
+
+  @override
+  String get appLBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get appLBirthDateRequired => 'يرجى اختيار تاريخ الميلاد';
+
+  @override
+  String get appLFourPartNameRequired => 'يرجى إدخال الاسم الرباعي كاملًا';
+
+  @override
+  String get appLIdAndLicense => 'الهوية ورخصة القيادة';
+
+  @override
+  String get appLNationalIdNumber => 'رقم الهوية أو الإقامة';
+
+  @override
+  String get appLNationalIdNumberHint => 'أدخل رقم الهوية أو الإقامة';
+
+  @override
+  String get appLInvalidNationalId =>
+      'يجب أن يتكوَّن رقم الهوية من 10 أرقام ويبدأ بالرقم 1 أو 2';
+
+  @override
+  String get appLLicenseExpiryDate => 'تاريخ انتهاء الرخصة';
+
+  @override
+  String get appLLicenseValid => 'سارية';
+
+  @override
+  String get appLLicenseExpiringSoon => 'تنتهي قريبًا';
+
+  @override
+  String get appLLicenseExpired => 'منتهية';
+
+  @override
+  String get appLSelectDate => 'اختر التاريخ';
+
+  @override
+  String get appLDistrict => 'الحي';
+
+  @override
+  String get appLTooManyAttempts =>
+      'محاولات كثيرة، يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.';
+
+  @override
+  String get appLFullName => 'الاسم الكامل';
+
+  @override
+  String get appLNotProvided => 'غير مُضاف';
+
+  @override
+  String get appLDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get appLMyProfile => 'الملف الشخصي';
+
+  @override
+  String get appLChange => 'تغيير';
+
+  @override
+  String get appLChangeMobileTitle => 'تغيير رقم الجوال';
+
+  @override
+  String get appLChangeMobileDesc =>
+      'سنرسل رمز تحقق إلى رقمك الجديد للتأكد من ملكيته.';
+
+  @override
+  String get appLNewMobileNumber => 'رقم الجوال الجديد';
+
+  @override
+  String get appLSaudiMobileHint => '9 أرقام تبدأ بالرقم 5';
+
+  @override
+  String get appLEnterCodeSentTo => 'أدخل الرمز المكوَّن من 6 أرقام المرسل إلى';
+
+  @override
+  String get appLEditNumber => 'تعديل الرقم';
+
+  @override
+  String get appLResendCodeIn => 'إعادة إرسال الرمز خلال';
+
+  @override
+  String get appLSecondsShort => 'ث';
+
+  @override
+  String get appLMobileChangedSuccess => 'تم تحديث رقم الجوال بنجاح';
+
+  @override
+  String get appLMobileVerifiedOnly => 'يتطلب تغييره رمز تحقق';
+
+  @override
   String get appLPickUpLocation => 'موقع الاستلام';
 
   @override
@@ -222,7 +322,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLPickUpTime => 'وقت الاستلام';
 
   @override
-  String get appLEmailAddress => 'عنوان البريد الإلكتروني';
+  String get appLEmailAddress => 'البريد الإلكتروني';
 
   @override
   String get appLPassword => 'كلمة المرور';
@@ -314,7 +414,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLSelectYear => 'اختر السنة';
 
   @override
-  String get appLPhone => 'الهاتف';
+  String get appLPhone => 'الجوال';
 
   @override
   String get appLAddress => 'العنوان';
@@ -473,7 +573,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLMobileNumber => 'رقم الهاتف المحمول';
 
   @override
-  String get appLEnterMobileNumber => 'أدخل رقم الهاتف المحمول';
+  String get appLEnterMobileNumber => 'أدخل رقم الجوال';
 
   @override
   String get appLVerifyOtp => 'التحقق من رمز OTP';
@@ -994,10 +1094,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLEnterYourFirstName => 'أدخل اسمك الأول';
 
   @override
-  String get appLEnterYourLastName => 'أدخل اسمك الأخير';
+  String get appLEnterYourLastName => 'أدخل اسم العائلة';
 
   @override
-  String get appLEnterYourEmailAddress => 'أدخل عنوان بريدك الإلكتروني';
+  String get appLEnterYourEmailAddress => 'أدخل بريدك الإلكتروني';
 
   @override
   String get appLFirstNameRequired => 'الاسم الأول مطلوب';
@@ -1254,4 +1354,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLOutOfDeliveryRange => 'خارج نطاق التوصيل';
+
+  @override
+  String get appLAddFundsToWallet => 'أضف رصيدًا إلى محفظتك';
+
+  @override
+  String get appLContinueToPayment => 'المتابعة للدفع';
+
+  @override
+  String get appLSaudiRiyal => 'ريال سعودي';
+
+  @override
+  String get appLSarShort => 'ر.س';
+
+  @override
+  String get appLAmountRequired => 'المبلغ مطلوب';
+
+  @override
+  String get appLEnterValidNumber => 'يرجى إدخال رقم صحيح';
+
+  @override
+  String get appLMinTopUpAmount => 'أقل مبلغ هو 1';
+
+  @override
+  String get appLMaxTopUpAmount => 'أقصى مبلغ هو 50,000';
+
+  @override
+  String get appLHello => 'مرحبًا';
+
+  @override
+  String get appLWelcomeGuest => 'أهلًا بك';
+
+  @override
+  String get appLNationalIdNumberRequired => 'رقم الهوية مطلوب';
+
+  @override
+  String get appLLicenseExpiryRequired => 'تاريخ انتهاء الرخصة مطلوب';
+
+  @override
+  String get appLCompleteIdLicenseToBook =>
+      'أضف رقم الهوية وتاريخ انتهاء رخصة سارية لإتمام الحجز';
+
+  @override
+  String get appLCityRequired => 'المدينة مطلوبة';
+
+  @override
+  String get appLAddressRequired => 'العنوان مطلوب';
+
+  @override
+  String get appLAddressHint => 'الشارع ورقم المبنى';
+
+  @override
+  String get appLLicenseExpiryMustBeFuture =>
+      'تاريخ انتهاء الرخصة يجب أن يكون في المستقبل';
+
+  @override
+  String get appLBookingConfirmedTitle => 'تم تأكيد الحجز!';
+
+  @override
+  String get appLActionRequired => 'مطلوب إجراء';
+
+  @override
+  String get appLBookingConfirmedMessage => 'تم تأكيد حجزك بنجاح!';
 }

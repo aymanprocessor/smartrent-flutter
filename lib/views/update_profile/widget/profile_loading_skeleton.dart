@@ -20,9 +20,10 @@ class _ProfileLoadingSkeletonState extends State<ProfileLoadingSkeleton>
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     )..repeat(reverse: true);
-    _animation = Tween<double>(begin: 0.3, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -120,9 +121,7 @@ class _ProfileLoadingSkeletonState extends State<ProfileLoadingSkeleton>
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: CustomColor.disableColor.withOpacity(0.1),
-          ),
+          border: Border.all(color: CustomColor.disableColor.withOpacity(0.1)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

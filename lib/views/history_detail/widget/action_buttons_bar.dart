@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../../base/api/services/basic_services.dart';
 import '../../../base/enums/enums.dart';
 import '../../../base/localization/dynamic_language_shim.dart';
 import '../../../base/utils/basic_import.dart';
 import '../../../base/utils/currency_formatter.dart';
-import '../../../base/widgets/primary_button.dart';
 import '../controller/booking_detail_controller.dart';
 import '../controller/extension_controller.dart';
 import 'extension_preview_sheet.dart';

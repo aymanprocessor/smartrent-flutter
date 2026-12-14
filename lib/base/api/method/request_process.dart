@@ -22,6 +22,9 @@ class RequestProcess extends GetxController {
     List<String>? fieldList,
     List<String>? pathList,
     bool showErrorMessage = true,
+
+    /// Failed request with a JSON error body (status code + body).
+    void Function(int statusCode, Map<String, dynamic> body)? onHttpError,
   }) async {
     // Safely convert body to Map<String, String> if provided
     Map<String, String>? stringBody;
@@ -72,6 +75,7 @@ class RequestProcess extends GetxController {
           isBasic: isBasic,
           showSuccessMessage: showSuccessMessage,
           showErrorMessage: showErrorMessage,
+          onHttpError: onHttpError,
         );
       }
 

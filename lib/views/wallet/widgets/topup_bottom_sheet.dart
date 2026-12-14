@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:carbo/controllers/wallet_controller.dart';
-import 'package:carbo/generated/l10n/app_localizations.dart';
 import 'package:carbo/base/themes/token.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
+import '../../../base/localization/dynamic_language_shim.dart';
+import '../../../languages/strings.dart';
 import 'payment_webview.dart';
 
 class TopUpBottomSheet extends StatefulWidget {
@@ -127,7 +128,7 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              AppLocalizations.of(context)!.appLTopUpWallet,
+              DynamicLanguage.key(Strings.topUpWallet),
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
@@ -135,7 +136,7 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
               ),
             ),
             Text(
-              'Add funds to your wallet',
+              DynamicLanguage.key(Strings.addFundsToWallet),
               style: TextStyle(
                 fontSize: 13.sp,
                 color: Colors.grey.shade600,
@@ -152,7 +153,7 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context)!.appLAmount,
+          DynamicLanguage.key(Strings.amount),
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w600,
@@ -172,7 +173,19 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
           ),
           decoration: InputDecoration(
             hintText: '0.00',
-            prefixIcon: Icon(Icons.attach_money, color: CustomColor.primary),
+            prefixIcon: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14.w),
+              child: Text(
+                DynamicLanguage.key(Strings.sarShort),
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                  color: CustomColor.primary,
+                ),
+              ),
+            ),
+            prefixIconConstraints:
+                const BoxConstraints(minWidth: 0, minHeight: 0),
             filled: true,
             fillColor: Colors.grey.shade50,
             border: OutlineInputBorder(
@@ -194,10 +207,10 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
             contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           ),
           validator: FormBuilderValidators.compose([
-            FormBuilderValidators.required(errorText: 'Amount is required'),
-            FormBuilderValidators.numeric(errorText: 'Please enter a valid number'),
-            FormBuilderValidators.min(1, errorText: 'Minimum amount is 1'),
-            FormBuilderValidators.max(50000, errorText: 'Maximum amount is 50,000'),
+            FormBuilderValidators.required(errorText: DynamicLanguage.key(Strings.amountRequired)),
+            FormBuilderValidators.numeric(errorText: DynamicLanguage.key(Strings.enterValidNumber)),
+            FormBuilderValidators.min(1, errorText: DynamicLanguage.key(Strings.minTopUpAmount)),
+            FormBuilderValidators.max(50000, errorText: DynamicLanguage.key(Strings.maxTopUpAmount)),
           ]),
         ),
       ],
@@ -210,7 +223,13 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
       runSpacing: 8.h,
       children: _quickAmounts.map((amount) {
         return GestureDetector(
-          onTap: () => _amountController.text = amount.toString(),
+          onTap: () {
+            final current = double.tryParse(_amountController.text) ?? 0;
+            final next = (current + amount).clamp(0, 50000).toDouble();
+            _amountController.text = next == next.truncateToDouble()
+                ? next.toStringAsFixed(0)
+                : next.toStringAsFixed(2);
+          },
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
             decoration: BoxDecoration(
@@ -219,7 +238,7 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
               border: Border.all(color: Colors.grey.shade300),
             ),
             child: Text(
-              '+$amount',
+              '+${amount.toStringAsFixed(0)}',
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
@@ -234,14 +253,14 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
 
   Widget _buildCurrencySelector(BuildContext context) {
     final currencies = [
-      {'code': 'SAR', 'name': 'Saudi Riyal'},
+      {'code': 'SAR', 'label': DynamicLanguage.key(Strings.sarShort), 'name': DynamicLanguage.key(Strings.saudiRiyal)},
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context)!.appLCurrency,
+          DynamicLanguage.key(Strings.currency),
           style: TextStyle(
             fontSize: 14.sp,
             fontWeight: FontWeight.w600,
@@ -272,7 +291,7 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
                   ),
                   SizedBox(width: 12.w),
                   Text(
-                    currency['code']!,
+                    currency['label']!,
                     style: TextStyle(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
@@ -321,7 +340,7 @@ class _TopUpBottomSheetState extends State<TopUpBottomSheet> with SingleTickerPr
                 ),
               )
             : Text(
-                'Continue to Payment',
+                DynamicLanguage.key(Strings.continueToPayment),
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,

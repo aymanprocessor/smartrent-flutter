@@ -7,7 +7,6 @@ class _C {
   static const Color surface = Color(0xFFF7F8FA);
   static const Color card = Colors.white;
   static const Color headerStart = Color(0xFF0A2540);
-  static const Color headerMid = Color(0xFF0B5FA5);
   static const Color headerEnd = Color(0xFF1A7FD4);
   static const Color textPrimary = Color(0xFF111827);
   static const Color textSecondary = Color(0xFF6B7280);
@@ -113,7 +112,7 @@ class AllVendorsCarListView extends GetView<AllVendorsDashboardController> {
     );
   }
 
-  // ─────────────────────────── Animated SliverAppBar ────────
+  // ─────────────────────────── Light pinned header ─────────
   Widget _buildSliverHeader(BuildContext context) {
     final dashCtrl = Get.isRegistered<DashboardController>()
         ? Get.find<DashboardController>()
@@ -121,180 +120,97 @@ class AllVendorsCarListView extends GetView<AllVendorsDashboardController> {
     final isLoggedIn = LocalStorage.isLoggedIn;
 
     return SliverAppBar(
-      expandedHeight: isLoggedIn ? 148 : 80,
       pinned: true,
-      stretch: false,
       automaticallyImplyLeading: false,
+      toolbarHeight: 76,
       elevation: 0,
-      scrolledUnderElevation: 0,
-      backgroundColor: _C.headerStart,
-      flexibleSpace: LayoutBuilder(
-        builder: (context, constraints) {
-          final statusBar = MediaQuery.of(context).padding.top;
-          final expandedH = (isLoggedIn ? 148.0 : 80.0) + statusBar;
-          final collapsedH = kToolbarHeight + statusBar;
-          final t =
-              ((constraints.maxHeight - collapsedH) / (expandedH - collapsedH))
-                  .clamp(0.0, 1.0);
-
-          return Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [_C.headerStart, _C.headerMid, _C.headerEnd],
-                stops: [0.0, 0.55, 1.0],
+      scrolledUnderElevation: 0.5,
+      shadowColor: Colors.black26,
+      backgroundColor: _C.surface,
+      surfaceTintColor: Colors.transparent,
+      systemOverlayStyle: SystemUiOverlayStyle.dark,
+      titleSpacing: _S.base,
+      title: Row(
+        children: [
+          if (isLoggedIn)
+            _buildProfileAvatar(dashCtrl)
+          else
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: CustomColor.primary.withOpacity(0.1),
+              ),
+              child: Icon(
+                Icons.person_rounded,
+                color: CustomColor.primary,
+                size: 26,
               ),
             ),
-            child: SafeArea(
-              bottom: false,
-              child: Column(
+          const SizedBox(width: _S.md),
+          Expanded(
+            child: Obx(() {
+              // First two names only (e.g. "Ayman Mohamed").
+              final name = dashCtrl.userFullName.value
+                  .trim()
+                  .split(RegExp(r'\s+'))
+                  .take(2)
+                  .join(' ');
+              final showName = isLoggedIn && name.isNotEmpty;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Pinned top bar ──────────────────────────────
-                  SizedBox(
-                    height: kToolbarHeight,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: _S.base),
-                      child: Row(
-                        children: [
-                          // Menu button
-                          Builder(
-                            builder: (ctx) => _HeaderIconButton(
-                              onTap: () => Scaffold.of(ctx).openDrawer(),
-                              child: const Icon(
-                                Icons.menu_rounded,
-                                color: Colors.white,
-                                size: 22,
-                              ),
-                            ),
-                          ),
-
-                          const Spacer(),
-
-                          // Profile avatar or Login button
-                          if (isLoggedIn)
-                            _buildProfileAvatar(dashCtrl)
-                          else
-                            _HeaderLoginButton(),
-                        ],
-                      ),
+                  Text(
+                    '${DynamicLanguage.key(showName ? Strings.hello : Strings.welcomeGuest)}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: _C.textSecondary,
                     ),
                   ),
-
-                  // ── Greeting — fills remaining expanded space, fades on scroll ──
-                  if (isLoggedIn)
-                    Expanded(
-                      child: ClipRect(
-                        child: Opacity(
-                          opacity: t,
-                          child: Transform.translate(
-                            offset: Offset(0, 10 * (1 - t)),
-                            child: OverflowBox(
-                              maxHeight: double.infinity,
-                              alignment: AlignmentDirectional.bottomStart,
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  _S.base,
-                                  0,
-                                  _S.base,
-                                  _S.base,
-                                ),
-                                child: Obx(() {
-                                  final name = dashCtrl.userFullName.value;
-                                  final greeting = _getGreeting();
-                                  return Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              greeting,
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w400,
-                                                color: Colors.white.withOpacity(
-                                                  0.75,
-                                                ),
-                                                letterSpacing: 0.3,
-                                              ),
-                                            ),
-                                            if (name.isNotEmpty) ...[
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                name,
-                                                style: const TextStyle(
-                                                  fontSize: 20,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Colors.white,
-                                                  letterSpacing: -0.2,
-                                                  height: 1.2,
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                      // Car count badge
-                                      Obx(() {
-                                        final count =
-                                            controller.vendorCars.length;
-                                        if (count == 0) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withOpacity(
-                                              0.18,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              _R.xl,
-                                            ),
-                                            border: Border.all(
-                                              color: Colors.white.withOpacity(
-                                                0.25,
-                                              ),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '$count ${DynamicLanguage.key(Strings.carsAvailable)}',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        );
-                                      }),
-                                    ],
-                                  );
-                                }),
-                              ),
-                            ),
-                          ),
-                        ),
+                  if (showName) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: _C.textPrimary,
+                        height: 1.25,
                       ),
                     ),
+                  ],
                 ],
+              );
+            }),
+          ),
+          const SizedBox(width: _S.sm),
+          if (!isLoggedIn) ...[
+            const _HeaderLoginButton(),
+            const SizedBox(width: _S.sm),
+          ],
+          Builder(
+            builder: (ctx) => _HeaderIconButton(
+              onTap: () => Scaffold.of(ctx).openDrawer(),
+              child: const Icon(
+                Icons.menu_rounded,
+                color: _C.textPrimary,
+                size: 22,
               ),
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildProfileAvatar(DashboardController dashCtrl) {
     return GestureDetector(
-      onTap: () => Get.toNamed(Routes.update_profileScreen),
+      onTap: () => Get.toNamed(Routes.profileViewScreen),
       child: Obx(() {
         final profileUrl = dashCtrl.userProfileImage.value;
         final defaultUrl = dashCtrl.userDefaultImageUrl.value;
@@ -304,19 +220,22 @@ class AllVendorsCarListView extends GetView<AllVendorsDashboardController> {
             (url.startsWith('http://') || url.startsWith('https://'));
 
         return Container(
-          width: 40,
-          height: 40,
+          width: 48,
+          height: 48,
+          padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withOpacity(0.6), width: 2),
-            color: Colors.white.withOpacity(0.15),
+            border: Border.all(
+              color: CustomColor.primary.withOpacity(0.35),
+              width: 2,
+            ),
           ),
           child: ClipOval(
             child: isValid(profileUrl)
                 ? AppCachedImage(
                     imageUrl: profileUrl,
-                    width: 40,
-                    height: 40,
+                    width: 44,
+                    height: 44,
                     fit: BoxFit.cover,
                     shape: BoxShape.circle,
                     useShimmer: true,
@@ -330,25 +249,23 @@ class AllVendorsCarListView extends GetView<AllVendorsDashboardController> {
   }
 
   Widget _fallbackAvatar(String url) {
+    const placeholder = ColoredBox(
+      color: _C.chipBg,
+      child: Center(
+        child: Icon(Icons.person_rounded, color: _C.textTertiary, size: 24),
+      ),
+    );
     if (url.isNotEmpty &&
         (url.startsWith('http://') || url.startsWith('https://'))) {
       return Image.network(
         url,
         fit: BoxFit.cover,
-        width: 40,
-        height: 40,
-        errorBuilder: (_, __, ___) =>
-            const Icon(Icons.person_rounded, color: Colors.white70, size: 22),
+        width: 44,
+        height: 44,
+        errorBuilder: (_, __, ___) => placeholder,
       );
     }
-    return const Icon(Icons.person_rounded, color: Colors.white70, size: 22);
-  }
-
-  String _getGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    return placeholder;
   }
 
   // ─────────────────────────── Compact Filter Bar ──────────
@@ -372,7 +289,37 @@ class AllVendorsCarListView extends GetView<AllVendorsDashboardController> {
         _ => DynamicLanguage.key(Strings.popularity),
       };
 
+      // Only show filters the user actually applied; defaults add noise.
+      final chips = <Widget>[
+        if (filter != 'all')
+          _ActiveChip(
+            label: filterLabel,
+            onRemove: () => controller.changeQuickFilter('all'),
+          ),
+        if (sort != 'popularity')
+          _ActiveChip(
+            label: sortLabel,
+            icon: Icons.swap_vert_rounded,
+            onRemove: () => controller.changeSortOption('popularity'),
+          ),
+        if (brand != 'all')
+          _ActiveChip(
+            label: brand,
+            icon: Icons.directions_car_outlined,
+            onRemove: () => controller.changeBrandFilter('all'),
+          ),
+        if (city != 'all')
+          _ActiveChip(
+            label: city,
+            icon: Icons.location_city_outlined,
+            onRemove: () => controller.changeCityFilter('all'),
+          ),
+      ];
+
+      if (chips.isEmpty) return const SizedBox.shrink();
+
       return Container(
+        width: double.infinity,
         color: _C.surface,
         padding: const EdgeInsets.symmetric(
           horizontal: _S.base,
@@ -383,37 +330,9 @@ class AllVendorsCarListView extends GetView<AllVendorsDashboardController> {
           physics: const BouncingScrollPhysics(),
           child: Row(
             children: [
-              if (filter != 'all')
-                _ActiveChip(
-                  label: filterLabel,
-                  onRemove: () => controller.changeQuickFilter('all'),
-                )
-              else
-                _ActiveChip(label: filterLabel, isDefault: true),
-              const SizedBox(width: _S.xs),
-              _ActiveChip(
-                label: sortLabel,
-                icon: Icons.swap_vert_rounded,
-                isDefault: sort == 'popularity',
-                onRemove: sort != 'popularity'
-                    ? () => controller.changeSortOption('popularity')
-                    : null,
-              ),
-              if (brand != 'all') ...[
-                const SizedBox(width: _S.xs),
-                _ActiveChip(
-                  label: brand,
-                  icon: Icons.directions_car_outlined,
-                  onRemove: () => controller.changeBrandFilter('all'),
-                ),
-              ],
-              if (city != 'all') ...[
-                const SizedBox(width: _S.xs),
-                _ActiveChip(
-                  label: city,
-                  icon: Icons.location_city_outlined,
-                  onRemove: () => controller.changeCityFilter('all'),
-                ),
+              for (var i = 0; i < chips.length; i++) ...[
+                if (i > 0) const SizedBox(width: _S.xs),
+                chips[i],
               ],
             ],
           ),
@@ -760,8 +679,9 @@ class _HeaderIconButton extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(_R.md),
+          border: Border.all(color: _C.border),
         ),
         child: child,
       ),
@@ -780,7 +700,7 @@ class _HeaderLoginButton extends StatelessWidget {
         height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: CustomColor.primary,
           borderRadius: BorderRadius.circular(_R.xl),
         ),
         alignment: Alignment.center,
@@ -789,7 +709,7 @@ class _HeaderLoginButton extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: _C.headerMid,
+            color: Colors.white,
             letterSpacing: 0.2,
           ),
         ),
@@ -1180,13 +1100,11 @@ class _PremiumCarCard extends StatelessWidget {
 class _ActiveChip extends StatelessWidget {
   final String label;
   final IconData? icon;
-  final bool isDefault;
   final VoidCallback? onRemove;
 
   const _ActiveChip({
     required this.label,
     this.icon,
-    this.isDefault = false,
     this.onRemove,
   });
 
@@ -1200,10 +1118,10 @@ class _ActiveChip extends StatelessWidget {
         right: onRemove != null ? _S.xs : _S.sm + 2,
       ),
       decoration: BoxDecoration(
-        color: isDefault ? Colors.white : CustomColor.primary.withOpacity(0.1),
+        color: CustomColor.primary.withOpacity(0.1),
         borderRadius: BorderRadius.circular(_R.xl),
         border: Border.all(
-          color: isDefault ? _C.border : CustomColor.primary.withOpacity(0.3),
+          color: CustomColor.primary.withOpacity(0.3),
           width: 1.2,
         ),
       ),
@@ -1214,7 +1132,7 @@ class _ActiveChip extends StatelessWidget {
             Icon(
               icon,
               size: 13,
-              color: isDefault ? _C.textSecondary : CustomColor.primary,
+              color: CustomColor.primary,
             ),
             const SizedBox(width: _S.xs),
           ],
@@ -1223,7 +1141,7 @@ class _ActiveChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isDefault ? _C.textSecondary : CustomColor.primary,
+              color: CustomColor.primary,
             ),
           ),
           if (onRemove != null) ...[
@@ -1537,60 +1455,6 @@ class _FilterSheetState extends State<_FilterSheet> {
                 children: [
                   const SizedBox(height: _S.xl),
 
-                  // ── Section: Car Status ──
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _S.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _sectionLabel(Icons.filter_list_rounded, 'Car Status'),
-                        const SizedBox(height: _S.md),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _OptionCard(
-                                icon: Icons.apps_rounded,
-                                label: DynamicLanguage.key(Strings.allCars),
-                                isSelected: _selectedFilter == 'all',
-                                onTap: () =>
-                                    setState(() => _selectedFilter = 'all'),
-                              ),
-                            ),
-                            const SizedBox(width: _S.sm),
-                            Expanded(
-                              child: _OptionCard(
-                                icon: Icons.check_circle_outline_rounded,
-                                label: DynamicLanguage.key(Strings.available),
-                                isSelected: _selectedFilter == 'available',
-                                onTap: () => setState(
-                                  () => _selectedFilter = 'available',
-                                ),
-                              ),
-                            ),
-                            if (!c.locationPermissionDenied.value) ...[
-                              const SizedBox(width: _S.sm),
-                              Expanded(
-                                child: _OptionCard(
-                                  icon: Icons.local_shipping_outlined,
-                                  label: DynamicLanguage.key(
-                                    Strings.deliveryCar,
-                                  ),
-                                  isSelected:
-                                      _selectedFilter == 'deliveryAvailable',
-                                  onTap: () => setState(
-                                    () => _selectedFilter = 'deliveryAvailable',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: _S.xl),
-
                   // ── Section: Sort By ──
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: _S.lg),
@@ -1602,14 +1466,6 @@ class _FilterSheetState extends State<_FilterSheet> {
                           DynamicLanguage.key(Strings.sortBy),
                         ),
                         const SizedBox(height: _S.md),
-                        _SortOption(
-                          icon: Icons.trending_up_rounded,
-                          label: DynamicLanguage.key(Strings.popularity),
-                          isSelected: _selectedSort == 'popularity',
-                          onTap: () =>
-                              setState(() => _selectedSort = 'popularity'),
-                        ),
-                        const SizedBox(height: _S.sm),
                         _SortOption(
                           icon: Icons.arrow_upward_rounded,
                           label: DynamicLanguage.key(Strings.priceLowToHigh),

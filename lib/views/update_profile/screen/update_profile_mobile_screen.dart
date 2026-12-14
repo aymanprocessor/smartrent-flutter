@@ -18,15 +18,19 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
       },
       child: Scaffold(
         backgroundColor: const Color(0xFFF8FAFC),
-        appBar: _buildAppBar(context),
-        body: Obx(() {
-          if (controller.isLoading) {
-            return const ProfileLoadingSkeleton();
-          }
-          return _buildBody(context);
-        }),
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Obx(() {
+            if (controller.isLoading) {
+              return const SafeArea(child: ProfileLoadingSkeleton());
+            }
+            return _buildBody(context);
+          }),
+        ),
         bottomNavigationBar: Obx(
-          () => controller.isLoading ? const SizedBox.shrink() : _buildBottomButton(context),
+          () => controller.isLoading
+              ? const SizedBox.shrink()
+              : _buildBottomButton(context),
         ),
       ),
     );
@@ -35,50 +39,34 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
   // ────────────────────────────────────────────────────────────────
   //  APP BAR
   // ────────────────────────────────────────────────────────────────
-  AppBar _buildAppBar(BuildContext context) {
-    return AppBar(
-      elevation: 0,
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      centerTitle: true,
-      leadingWidth: 64,
-      leading: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 12),
-        child: Center(
-          child: Material(
-            color: const Color(0xFFF1F5F9),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  Get.offAllNamed(Routes.dashboardScreen);
-                }
-              },
-              child: const Padding(
-                padding: EdgeInsets.all(8),
-                child: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 18,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
+  /// Translucent back button on the gradient header (replaces the app bar).
+  Widget _headerBackButton(BuildContext context) {
+    return Tooltip(
+      message: MaterialLocalizations.of(context).backButtonTooltip,
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              Get.offAllNamed(Routes.dashboardScreen);
+            }
+          },
+          child: const SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 18,
+              color: Colors.white,
             ),
           ),
-        ),
-      ),
-      title: Text(
-        DynamicLanguage.key(Strings.editProfile),
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFF0F172A),
-          letterSpacing: -0.2,
         ),
       ),
     );
@@ -91,28 +79,34 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
     return Form(
       key: controller.formKey,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 32),
+        physics: const ClampingScrollPhysics(),
         children: [
-          // Hero Profile Card
+          // Header (no app bar): full-bleed gradient with the back button.
           _buildHeroCard(context),
           const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                // Section 1: Personal Info
+                _buildPersonalInfoCard(context),
+                const SizedBox(height: 16),
 
-          // Section 1: Personal Info
-          _buildPersonalInfoCard(context),
-          const SizedBox(height: 16),
+                // Section 2: ID & Driving License
+                _buildIdLicenseCard(context),
+                const SizedBox(height: 16),
 
-          // Section 2: Contact Info
-          _buildContactCard(context),
-          const SizedBox(height: 16),
+                // Section 3: Address Info
+                _buildAddressCard(context),
+                const SizedBox(height: 20),
 
-          // Section 3: Address Info
-          _buildAddressCard(context),
-          const SizedBox(height: 20),
-
-          // Section 4: Account Actions / Danger Zone
-          _buildDangerZoneCard(context),
-          const SizedBox(height: 16),
+                // Section 4: Account Actions / Danger Zone
+                _buildDangerZoneCard(context),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -124,17 +118,19 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
   Widget _buildHeroCard(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        MediaQuery.paddingOf(context).top + 8,
+        16,
+        28,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [
-            CustomColor.primary,
-            const Color(0xFF063A66),
-          ],
+          colors: [CustomColor.primary, const Color(0xFF063A66)],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
             color: CustomColor.primary.withValues(alpha: 0.28),
@@ -173,20 +169,26 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
           ),
 
           // Profile Content
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildAvatarWidget(context),
-              const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _headerBackButton(context),
+                ),
+                const SizedBox(height: 4),
+                _buildAvatarWidget(context),
+                const SizedBox(height: 14),
 
-              // Name
-              Obx(
-                () {
+                // Name
+                Obx(() {
                   final name = controller.displayName.value.isNotEmpty
                       ? controller.displayName.value
                       : (Get.isRegistered<DashboardController>()
-                          ? Get.find<DashboardController>().userFullName.value
-                          : '');
+                            ? Get.find<DashboardController>().userFullName.value
+                            : '');
                   return Text(
                     name.isNotEmpty ? name : '—',
                     style: const TextStyle(
@@ -196,48 +198,66 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
                       letterSpacing: -0.2,
                     ),
                   );
-                },
-              ),
-              const SizedBox(height: 4),
+                }),
+                const SizedBox(height: 4),
 
-              // Email Pill
-              Obx(() {
-                final email = controller.userEmail.value.isNotEmpty
-                    ? controller.userEmail.value
-                    : LocalStorage.email;
-                if (email.isEmpty) return const SizedBox.shrink();
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                // Contact pills: mobile · email (saved values)
+                Obx(() {
+                  final email = controller.userEmail.value.isNotEmpty
+                      ? controller.userEmail.value
+                      : LocalStorage.email;
+                  final mobile = controller.userMobile.value;
+                  final code = controller.mobileCode.value;
+                  final phone = mobile.isEmpty
+                      ? ''
+                      : (code.isNotEmpty ? '+$code $mobile' : mobile);
+                  if (email.isEmpty && phone.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
-                      Icon(
-                        Icons.alternate_email_rounded,
-                        size: 13,
-                        color: Colors.white.withValues(alpha: 0.85),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        email,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withValues(alpha: 0.9),
-                        ),
-                      ),
+                      if (phone.isNotEmpty)
+                        _headerPill(Icons.phone_iphone_rounded, phone),
+                      if (email.isNotEmpty)
+                        _headerPill(Icons.alternate_email_rounded, email),
                     ],
-                  ),
-                );
-              }),
-            ],
+                  );
+                }),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _headerPill(IconData icon, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.2),
+          width: 0.8,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: Colors.white.withValues(alpha: 0.85)),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
           ),
         ],
       ),
@@ -277,41 +297,42 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
                           fit: BoxFit.cover,
                         )
                       : (controller.isAvailableUserImage.value &&
-                              controller.userImage.value.isNotEmpty
-                          ? AppCachedImage(
-                              imageUrl: controller.userImage.value,
-                              width: 90,
-                              height: 90,
-                              fit: BoxFit.cover,
-                              shape: BoxShape.circle,
-                              useShimmer: true,
-                            )
-                          : (Get.isRegistered<DashboardController>()
-                              ? AppCachedImage(
-                                  imageUrl: Get.find<DashboardController>()
-                                      .userProfileImage
-                                      .value,
-                                  width: 90,
-                                  height: 90,
-                                  fit: BoxFit.cover,
-                                  shape: BoxShape.circle,
-                                  useShimmer: true,
-                                  errorWidget: AppCachedImage(
-                                    imageUrl: Get.find<DashboardController>()
-                                        .userDefaultImageUrl
-                                        .value,
-                                    width: 90,
-                                    height: 90,
-                                    fit: BoxFit.cover,
-                                    shape: BoxShape.circle,
-                                    useShimmer: false,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.person,
-                                  size: 50,
-                                  color: Colors.white,
-                                ))),
+                                controller.userImage.value.isNotEmpty
+                            ? AppCachedImage(
+                                imageUrl: controller.userImage.value,
+                                width: 90,
+                                height: 90,
+                                fit: BoxFit.cover,
+                                shape: BoxShape.circle,
+                                useShimmer: true,
+                              )
+                            : (Get.isRegistered<DashboardController>()
+                                  ? AppCachedImage(
+                                      imageUrl: Get.find<DashboardController>()
+                                          .userProfileImage
+                                          .value,
+                                      width: 90,
+                                      height: 90,
+                                      fit: BoxFit.cover,
+                                      shape: BoxShape.circle,
+                                      useShimmer: true,
+                                      errorWidget: AppCachedImage(
+                                        imageUrl:
+                                            Get.find<DashboardController>()
+                                                .userDefaultImageUrl
+                                                .value,
+                                        width: 90,
+                                        height: 90,
+                                        fit: BoxFit.cover,
+                                        shape: BoxShape.circle,
+                                        useShimmer: false,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.person,
+                                      size: 50,
+                                      color: Colors.white,
+                                    ))),
                 ),
               ),
             ),
@@ -326,10 +347,7 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: const Color(0xFFF1F5F9),
-                  width: 2,
-                ),
+                border: Border.all(color: const Color(0xFFF1F5F9), width: 2),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.15),
@@ -389,10 +407,7 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
             const SizedBox(height: 6),
             const Text(
               'اختر وسيلة لتحديث صورتك الشخصية',
-              style: TextStyle(
-                fontSize: 13,
-                color: Color(0xFF64748B),
-              ),
+              style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
             ),
             const SizedBox(height: 24),
 
@@ -435,12 +450,18 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
                   controller.removeProfileImage();
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 16,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: const [
-                      Icon(Icons.delete_outline_rounded,
-                          size: 18, color: Color(0xFFDC2626)),
+                      Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: Color(0xFFDC2626),
+                      ),
                       SizedBox(width: 8),
                       Text(
                         'إزالة الصورة الحالية',
@@ -542,11 +563,7 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
                     color: CustomColor.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 18,
-                    color: CustomColor.primary,
-                  ),
+                  child: Icon(icon, size: 18, color: CustomColor.primary),
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -584,142 +601,283 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
       title: DynamicLanguage.key(Strings.personalInformation),
       icon: Icons.person_rounded,
       children: [
+        // Hint: must match the official ID
         Row(
           children: [
+            Icon(Icons.badge_outlined, size: 16, color: CustomColor.primary),
+            const SizedBox(width: 6),
             Expanded(
-              child: _buildModernTextField(
-                controller: controller.firstNameController,
-                label: DynamicLanguage.key(Strings.firstName),
-                hintText: DynamicLanguage.key(Strings.enterYourFirstName),
-                prefixIcon: Icons.person_outline_rounded,
-                keyboardType: TextInputType.name,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildModernTextField(
-                controller: controller.lastNameController,
-                label: DynamicLanguage.key(Strings.lastName),
-                hintText: DynamicLanguage.key(Strings.enterYourLastName),
-                prefixIcon: Icons.person_outline_rounded,
-                keyboardType: TextInputType.name,
+              child: Text(
+                DynamicLanguage.key(Strings.nameAsInId),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF64748B),
+                ),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 14),
+        _buildNameRow(
+          controller.firstNameController,
+          Strings.firstName,
+          DynamicLanguage.key(Strings.enterYourFirstName),
+          controller.fatherNameController,
+          Strings.fatherName,
+          _enterHint(Strings.fatherName),
+        ),
+        const SizedBox(height: 12),
+        _buildNameRow(
+          controller.grandfatherNameController,
+          Strings.grandfatherName,
+          _enterHint(Strings.grandfatherName),
+          controller.lastNameController,
+          Strings.lastName,
+          DynamicLanguage.key(Strings.enterYourLastName),
+        ),
+
+        // ── Block 2: details ──
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 18),
+          child: Divider(color: Color(0xFFF1F5F9), height: 1, thickness: 1),
+        ),
+
+        // Birth date · Country (one row, equal halves)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _buildBirthDateField(context)),
+            const SizedBox(width: 12),
+            Expanded(child: _buildCountryField()),
+          ],
+        ),
+        const SizedBox(height: 14),
+
+        // Mobile: read-only; changes only via OTP to the new number
+        _buildMobileField(context),
+        const SizedBox(height: 14),
+
+        // Email
+        _buildModernTextField(
+          controller: controller.emailController,
+          label: DynamicLanguage.key(Strings.emailAddress),
+          hintText: DynamicLanguage.key(Strings.enterYourEmailAddress),
+          prefixIcon: Icons.mail_outline_rounded,
+          keyboardType: TextInputType.emailAddress,
+          textDirection: TextDirection.ltr,
         ),
       ],
     );
   }
 
   // ────────────────────────────────────────────────────────────────
-  //  SECTION 2: CONTACT INFO
+  //  SECTION: ID & DRIVING LICENSE
   // ────────────────────────────────────────────────────────────────
-  Widget _buildContactCard(BuildContext context) {
+  Widget _buildIdLicenseCard(BuildContext context) {
+    final now = DateTime.now();
     return _buildSectionCard(
-      title: DynamicLanguage.key(Strings.contactInformation),
-      icon: Icons.contact_phone_rounded,
+      title: DynamicLanguage.key(Strings.idAndLicense),
+      icon: Icons.badge_rounded,
       children: [
-        // Country Selector
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              DynamicLanguage.key(Strings.Country),
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF334155),
-              ),
-            ),
-            const SizedBox(height: 6),
-            CountryDropDown(
-              label: '',
-              itemsList: controller.countryList,
-              selectMethod: controller.countrySelectMethod,
-              showSearchField: true,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              inputBoxHeight: 48,
-              fieldPadding: const EdgeInsets.symmetric(horizontal: 14),
-              onChanged: (v) {
-                if (v != null) {
-                  controller.countrySelectMethod.value = v.name;
-                  controller.mobileCode.value = v.mobileCode;
-                  LocalStorage.save(userCountryCode: v.mobileCode);
-                }
-              },
-            ),
+        _buildModernTextField(
+          controller: controller.nationalIdController,
+          label: DynamicLanguage.key(Strings.nationalIdNumber),
+          hintText: DynamicLanguage.key(Strings.nationalIdNumberHint),
+          prefixIcon: Icons.credit_card_rounded,
+          keyboardType: TextInputType.number,
+          textDirection: TextDirection.ltr,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(10),
           ],
         ),
         const SizedBox(height: 14),
-
-        // Mobile Phone
-        _buildModernTextField(
-          controller: controller.mobileController,
-          label: DynamicLanguage.key(Strings.Phone),
-          hintText: DynamicLanguage.key(Strings.Phone),
-          prefixIcon: Icons.phone_iphone_rounded,
-          keyboardType: TextInputType.phone,
+        _buildDateField(
+          context: context,
+          label: DynamicLanguage.key(Strings.licenseExpiryDate),
+          value: controller.licenseExpiryDate,
+          // Future only: tomorrow onward.
+          firstDate: DateUtils.dateOnly(now).add(const Duration(days: 1)),
+          lastDate: DateTime(now.year + 15),
+          initialDate: DateTime(now.year + 1, now.month, now.day),
+          icon: Icons.event_available_outlined,
+          trailing: _licenseStatusChip,
         ),
-        const SizedBox(height: 14),
+      ],
+    );
+  }
 
-        // Verified Email Display (Read-Only)
-        Obx(() {
-          final email = controller.userEmail.value.isNotEmpty
-              ? controller.userEmail.value
-              : LocalStorage.email;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  /// "Enter" + field label, e.g. "أدخل اسم الأب".
+  String _enterHint(String labelKey) =>
+      '${DynamicLanguage.key(Strings.enter)} ${DynamicLanguage.key(labelKey)}';
+
+  Widget _buildNameRow(
+    TextEditingController startCtrl,
+    String startKey,
+    String startHint,
+    TextEditingController endCtrl,
+    String endKey,
+    String endHint,
+  ) {
+    Widget field(TextEditingController c, String key, String hint) => Expanded(
+      child: _buildModernTextField(
+        controller: c,
+        label: DynamicLanguage.key(key),
+        hintText: hint,
+        prefixIcon: Icons.person_outline_rounded,
+        keyboardType: TextInputType.name,
+        isRequired: true,
+      ),
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        field(startCtrl, startKey, startHint),
+        const SizedBox(width: 12),
+        field(endCtrl, endKey, endHint),
+      ],
+    );
+  }
+
+  // ────────────────────────────────────────────────────────────────
+  //  MOBILE (read-only + OTP change)
+  // ────────────────────────────────────────────────────────────────
+  Widget _buildMobileField(BuildContext context) {
+    final primary = CustomColor.primary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldLabel(DynamicLanguage.key(Strings.Phone), isRequired: true),
+        const SizedBox(height: 6),
+        Container(
+          height: 48,
+          padding: const EdgeInsetsDirectional.only(start: 12, end: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Row(
             children: [
-              Text(
-                DynamicLanguage.key(Strings.emailAddress),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF334155),
-                ),
+              const Icon(
+                Icons.phone_iphone_rounded,
+                size: 20,
+                color: Color(0xFF64748B),
               ),
-              const SizedBox(height: 6),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Obx(() {
+                  final m = controller.userMobile.value;
+                  final c = controller.mobileCode.value;
+                  return Text(
+                    m.isEmpty ? '—' : (c.isNotEmpty ? '+$c $m' : m),
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF0F172A),
+                      letterSpacing: 0.3,
+                    ),
+                  );
+                }),
+              ),
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 16,
+                color: Color(0xFF94A3B8),
+              ),
+              const SizedBox(width: 6),
+              TextButton(
+                onPressed: () => _onChangeMobile(context),
+                style: TextButton.styleFrom(
+                  backgroundColor: primary.withValues(alpha: 0.08),
+                  foregroundColor: primary,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  minimumSize: const Size(0, 34),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.mail_outline_rounded,
-                      size: 20,
-                      color: Color(0xFF64748B),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        email.isNotEmpty ? email : '—',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Icons.lock_outline_rounded,
-                      size: 16,
-                      color: Color(0xFF94A3B8),
-                    ),
-                  ],
+                child: Text(
+                  DynamicLanguage.key(Strings.change),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
-          );
-        }),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          DynamicLanguage.key(Strings.mobileVerifiedOnly),
+          style: const TextStyle(fontSize: 11.5, color: Color(0xFF94A3B8)),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _onChangeMobile(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+    final changed = await showMobileChangeSheet(
+      context,
+      currentCountryCode: controller.mobileCode.value,
+    );
+    if (changed) {
+      CustomSnackBar.success(
+        title: DynamicLanguage.key(Strings.changeMobileTitle),
+        message: DynamicLanguage.key(Strings.mobileChangedSuccess),
+      );
+    }
+  }
+
+  // ────────────────────────────────────────────────────────────────
+  //  PERSONAL INFO FIELD HELPERS
+  // ────────────────────────────────────────────────────────────────
+  Widget _buildBirthDateField(BuildContext context) {
+    final now = DateTime.now();
+    return _buildDateField(
+      context: context,
+      label: DynamicLanguage.key(Strings.birthDate),
+      value: controller.birthDate,
+      firstDate: DateTime(1920),
+      lastDate: DateTime(now.year - 18, now.month, now.day), // 18+
+      initialDate: DateTime(now.year - 25, now.month, now.day),
+      icon: Icons.cake_outlined,
+      isRequired: true,
+    );
+  }
+
+  Widget _buildCountryField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldLabel(DynamicLanguage.key(Strings.Country)),
+        const SizedBox(height: 6),
+        CountryDropDown(
+          label: '',
+          itemsList: controller.countryList,
+          selectMethod: controller.countrySelectMethod,
+          showSearchField: true,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          inputBoxHeight: 48,
+          fieldPadding: const EdgeInsets.symmetric(horizontal: 12),
+          onChanged: (v) {
+            if (v != null) {
+              controller.countrySelectMethod.value = v.name;
+              controller.mobileCode.value = v.mobileCode;
+              LocalStorage.save(userCountryCode: v.mobileCode);
+            }
+          },
+        ),
       ],
     );
   }
@@ -738,7 +896,7 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
               child: _buildModernTextField(
                 controller: controller.cityController,
                 label: DynamicLanguage.key(Strings.City),
-                hintText: DynamicLanguage.key(Strings.City),
+                hintText: _enterHint(Strings.City),
                 prefixIcon: Icons.location_city_rounded,
                 keyboardType: TextInputType.text,
               ),
@@ -746,32 +904,14 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
             const SizedBox(width: 12),
             Expanded(
               child: _buildModernTextField(
-                controller: controller.stateController,
-                label: DynamicLanguage.key(Strings.State),
-                hintText: DynamicLanguage.key(Strings.State),
+                controller: controller.districtController,
+                label: DynamicLanguage.key(Strings.district),
+                hintText: _enterHint(Strings.district),
                 prefixIcon: Icons.map_outlined,
                 keyboardType: TextInputType.text,
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 14),
-
-        _buildModernTextField(
-          controller: controller.addressController,
-          label: DynamicLanguage.key(Strings.Address),
-          hintText: DynamicLanguage.key(Strings.Address),
-          prefixIcon: Icons.home_outlined,
-          keyboardType: TextInputType.streetAddress,
-        ),
-        const SizedBox(height: 14),
-
-        _buildModernTextField(
-          controller: controller.zipCodeController,
-          label: DynamicLanguage.key(Strings.ZipCode),
-          hintText: DynamicLanguage.key(Strings.ZipCode),
-          prefixIcon: Icons.numbers_rounded,
-          keyboardType: TextInputType.number,
         ),
       ],
     );
@@ -819,10 +959,7 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
                 const SizedBox(height: 2),
                 const Text(
                   'حذف الحساب نهائياً وكافة البيانات',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFFB91C1C),
-                  ),
+                  style: TextStyle(fontSize: 11, color: Color(0xFFB91C1C)),
                 ),
               ],
             ),
@@ -867,23 +1004,21 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
     IconData? prefixIcon,
     TextInputType keyboardType = TextInputType.text,
     bool readOnly = false,
+    bool isRequired = false,
+    List<TextInputFormatter>? inputFormatters,
+    TextDirection? textDirection,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF334155),
-          ),
-        ),
+        _buildFieldLabel(label, isRequired: isRequired),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           readOnly: readOnly,
           keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          textDirection: textDirection,
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -893,13 +1028,16 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
             hintText: hintText,
             hintStyle: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF94A3B8),
+              fontWeight: FontWeight.w400,
+              color: Color(0xFFA0AEC0),
             ),
             prefixIcon: prefixIcon != null
                 ? Icon(prefixIcon, size: 20, color: const Color(0xFF64748B))
                 : null,
             filled: true,
-            fillColor: readOnly ? const Color(0xFFF1F5F9) : const Color(0xFFF8FAFC),
+            fillColor: readOnly
+                ? const Color(0xFFF1F5F9)
+                : const Color(0xFFF8FAFC),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
@@ -922,6 +1060,133 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
     );
   }
 
+  Widget _buildFieldLabel(String label, {bool isRequired = false}) {
+    return Text.rich(
+      TextSpan(
+        text: label,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF334155),
+        ),
+        children: [
+          if (isRequired)
+            const TextSpan(
+              text: ' *',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFDC2626),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  /// Tappable read-only field that opens a date picker.
+  Widget _buildDateField({
+    required BuildContext context,
+    required String label,
+    required Rxn<DateTime> value,
+    required DateTime firstDate,
+    required DateTime lastDate,
+    required DateTime initialDate,
+    IconData icon = Icons.calendar_month_outlined,
+    bool isRequired = false,
+    Widget Function(DateTime)? trailing,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldLabel(label, isRequired: isRequired),
+        const SizedBox(height: 6),
+        Obx(() {
+          final d = value.value;
+          return InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () async {
+              FocusScope.of(context).unfocus();
+              final picked = await showAppDateWheelSheet(
+                context: context,
+                title: label,
+                initialDate: d ?? initialDate,
+                firstDate: firstDate,
+                lastDate: lastDate,
+                icon: icon,
+              );
+              if (picked != null) {
+                value.value = picked;
+                controller.onDateChanged();
+              }
+            },
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Row(
+                children: [
+                  Icon(icon, size: 20, color: const Color(0xFF64748B)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      d != null
+                          ? _formatDate(d)
+                          : DynamicLanguage.key(Strings.selectDate),
+                      style: TextStyle(
+                        fontSize: d != null ? 14 : 13,
+                        fontWeight: d != null
+                            ? FontWeight.w500
+                            : FontWeight.w400,
+                        color: d != null
+                            ? const Color(0xFF0F172A)
+                            : const Color(0xFFA0AEC0),
+                      ),
+                    ),
+                  ),
+                  if (d != null && trailing != null) trailing(d),
+                ],
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  /// Small chip next to the license expiry date.
+  Widget _licenseStatusChip(DateTime expiry) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final days = expiry.difference(today).inDays;
+    final (String key, Color color) = days < 0
+        ? (Strings.licenseExpired, const Color(0xFFDC2626))
+        : days <= 30
+        ? (Strings.licenseExpiringSoon, const Color(0xFFD97706))
+        : (Strings.licenseValid, const Color(0xFF16A34A));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        DynamicLanguage.key(key),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    );
+  }
+
   // ────────────────────────────────────────────────────────────────
   //  BOTTOM BUTTON
   // ────────────────────────────────────────────────────────────────
@@ -939,53 +1204,103 @@ class UpdateProfileMobileScreen extends GetView<UpdateProfileController> {
         ],
       ),
       child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: CustomColor.primary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              padding: EdgeInsets.zero,
-            ),
-            onPressed: controller.isUpdateLoading
-                ? null
-                : () {
-                    controller.updateProfile();
-                  },
-            child: controller.isUpdateLoading
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2.2,
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline_rounded,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        DynamicLanguage.key(Strings.update),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Why the button is disabled
+            Obx(() {
+              final err = controller.formError.value;
+              return AnimatedSize(
+                duration: const Duration(milliseconds: 180),
+                child: err == null || controller.isUpdateLoading
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.info_outline_rounded,
+                              size: 16,
+                              color: Color(0xFFD97706),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                DynamicLanguage.key(err),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFFB45309),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+              );
+            }),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CustomColor.primary,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: const Color(0xFFE2E8F0),
+                  disabledForegroundColor: const Color(0xFF94A3B8),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-          ),
+                  padding: EdgeInsets.zero,
+                ),
+                onPressed:
+                    controller.isUpdateLoading || !controller.isFormValid.value
+                    ? null
+                    : () async {
+                        // Re-check just before sending (button is disabled otherwise).
+                        final error = controller.validateForm();
+                        if (error != null) {
+                          CustomSnackBar.error(DynamicLanguage.key(error));
+                          return;
+                        }
+                        final res = await controller.updateProfile();
+                        // Saved → back to the read-only profile (it reloads).
+                        if (res != null &&
+                            context.mounted &&
+                            Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop(true);
+                        }
+                      },
+                child: controller.isUpdateLoading
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.2,
+                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            DynamicLanguage.key(Strings.update),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
