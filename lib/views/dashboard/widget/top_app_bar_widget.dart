@@ -21,7 +21,7 @@ class TopAppBarWidget extends GetView<DashboardController> {
           InkWell(
             splashColor: Colors.transparent,
             highlightColor: Colors.transparent,
-            onTap: () => Get.toNamed(Routes.update_profileScreen),
+            onTap: () => Get.toNamed(Routes.profileViewScreen),
             child: Container(
               margin: EdgeInsets.symmetric(
                 horizontal: Dimensions.defaultHorizontalSize,

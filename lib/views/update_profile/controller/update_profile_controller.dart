@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'dart:io';
 import 'package:carbo/base/utils/basic_import.dart';
 import 'package:flutter/cupertino.dart';
@@ -50,10 +51,14 @@ class UpdateProfileController extends GetxController {
       return Strings.fourPartNameRequired;
     }
     if (birthDate.value == null) return Strings.birthDateRequired;
-    if (mobileController.text.trim().isEmpty) return Strings.enterMobileNumber;
     final id = nationalIdController.text.trim();
-    if (id.isNotEmpty && !_idRegex.hasMatch(id))
-      return Strings.invalidNationalId;
+    if (id.isEmpty) return Strings.nationalIdNumberRequired;
+    if (!_idRegex.hasMatch(id)) return Strings.invalidNationalId;
+    if (licenseExpiryDate.value == null) return Strings.licenseExpiryRequired;
+    if (!licenseExpiryDate.value!
+        .isAfter(DateUtils.dateOnly(DateTime.now()))) {
+      return Strings.licenseExpiryMustBeFuture;
+    }
     final email = emailController.text.trim();
     if (email.isNotEmpty && !_emailRegex.hasMatch(email)) {
       return Strings.invalidEmail;
@@ -127,6 +132,61 @@ class UpdateProfileController extends GetxController {
   ProfileInfoModel get profileInfoModel => _profileInfoModel;
 
   Future<ProfileInfoModel?> getProfileInfo() async {
+    final res = await _getProfileInfo();
+    // The profile API no longer includes countries → load them separately.
+    if (countryList.isEmpty && !isClosed) await _loadCountries();
+    return res;
+  }
+
+  /// English name / title → display title (Arabic when app is Arabic).
+  String _countryTitle(String v) {
+    for (final c in countryList) {
+      if (c.name == v || c.nameAr == v) return c.title;
+    }
+    return v;
+  }
+
+  /// Display title → English name to store on the server.
+  String _countryName(String v) {
+    for (final c in countryList) {
+      if (c.title == v || c.name == v || c.nameAr == v) return c.name;
+    }
+    return v;
+  }
+
+  Future<void> _loadCountries() async {
+    await RequestProcess().request<List<Country>>(
+      fromJson: (json) => ((json['data']?['countries'] as List?) ?? const [])
+          .whereType<Map>()
+          .map(
+            (e) => Country(
+              id: int.tryParse('${e['id']}') ?? 0,
+              name: '${e['name'] ?? ''}',
+              mobileCode: '${e['mobile_code'] ?? ''}',
+              // /settings/countries returns only id, name, mobile_code.
+              currencyName: '${e['currency_name'] ?? ''}',
+              currencyCode: '${e['currency_code'] ?? ''}',
+              currencySymbol: '${e['currency_symbol'] ?? ''}',
+              nameAr: '${e['name_ar'] ?? ''}',
+            ),
+          )
+          .toList(),
+      apiEndpoint: ApiEndpoint.getAllCountry,
+      isLoading: _isLoading,
+      showErrorMessage: false,
+      onSuccess: (list) {
+        if (list == null || isClosed) return;
+        countryList
+          ..clear()
+          ..addAll(list);
+        // Stored value is the English name; the dropdown shows/sets titles.
+        countrySelectMethod.value = _countryTitle(countrySelectMethod.value);
+        update();
+      },
+    );
+  }
+
+  Future<ProfileInfoModel?> _getProfileInfo() async {
     try {
       return await RequestProcess().request<ProfileInfoModel>(
         fromJson: ProfileInfoModel.fromJson,
@@ -166,7 +226,7 @@ class UpdateProfileController extends GetxController {
     cityController.text = userInfo.city;
     mobileController.text = userInfo.mobile ?? '';
     stateController.text = userInfo.state;
-    countrySelectMethod.value = userInfo.country;
+    countrySelectMethod.value = _countryTitle(userInfo.country);
     userCity.value = userInfo.city;
     mobileCode.value = userInfo.mobileCode ?? '';
     userEmail.value = userInfo.email;
@@ -221,13 +281,11 @@ class UpdateProfileController extends GetxController {
           : '',
       'email': emailController.text.trim(),
       'district': districtController.text.trim(),
-      'mobile_code': mobileCode.value,
-      'mobile': mobileController.text,
       'city': cityController.text,
       'state': stateController.text,
       'zip_code': zipCodeController.text,
       'address': addressController.text,
-      'country': countrySelectMethod.value,
+      'country': _countryName(countrySelectMethod.value),
     };
 
     // Prepare file fields and paths

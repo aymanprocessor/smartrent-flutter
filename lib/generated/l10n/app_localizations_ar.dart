@@ -236,6 +236,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLDistrict => 'الحي';
 
   @override
+  String get appLTooManyAttempts =>
+      'محاولات كثيرة، يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.';
+
+  @override
+  String get appLFullName => 'الاسم الكامل';
+
+  @override
+  String get appLNotProvided => 'غير مُضاف';
+
+  @override
+  String get appLDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get appLMyProfile => 'الملف الشخصي';
+
+  @override
+  String get appLChange => 'تغيير';
+
+  @override
+  String get appLChangeMobileTitle => 'تغيير رقم الجوال';
+
+  @override
+  String get appLChangeMobileDesc =>
+      'سنرسل رمز تحقق إلى رقمك الجديد للتأكد من ملكيته.';
+
+  @override
+  String get appLNewMobileNumber => 'رقم الجوال الجديد';
+
+  @override
+  String get appLSaudiMobileHint => '9 أرقام تبدأ بالرقم 5';
+
+  @override
+  String get appLEnterCodeSentTo => 'أدخل الرمز المكوَّن من 6 أرقام المرسل إلى';
+
+  @override
+  String get appLEditNumber => 'تعديل الرقم';
+
+  @override
+  String get appLResendCodeIn => 'إعادة إرسال الرمز خلال';
+
+  @override
+  String get appLSecondsShort => 'ث';
+
+  @override
+  String get appLMobileChangedSuccess => 'تم تحديث رقم الجوال بنجاح';
+
+  @override
+  String get appLMobileVerifiedOnly => 'يتطلب تغييره رمز تحقق';
+
+  @override
   String get appLPickUpLocation => 'موقع الاستلام';
 
   @override
@@ -1304,4 +1354,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLOutOfDeliveryRange => 'خارج نطاق التوصيل';
+
+  @override
+  String get appLAddFundsToWallet => 'أضف رصيدًا إلى محفظتك';
+
+  @override
+  String get appLContinueToPayment => 'المتابعة للدفع';
+
+  @override
+  String get appLSaudiRiyal => 'ريال سعودي';
+
+  @override
+  String get appLSarShort => 'ر.س';
+
+  @override
+  String get appLAmountRequired => 'المبلغ مطلوب';
+
+  @override
+  String get appLEnterValidNumber => 'يرجى إدخال رقم صحيح';
+
+  @override
+  String get appLMinTopUpAmount => 'أقل مبلغ هو 1';
+
+  @override
+  String get appLMaxTopUpAmount => 'أقصى مبلغ هو 50,000';
+
+  @override
+  String get appLHello => 'مرحبًا';
+
+  @override
+  String get appLWelcomeGuest => 'أهلًا بك';
+
+  @override
+  String get appLNationalIdNumberRequired => 'رقم الهوية مطلوب';
+
+  @override
+  String get appLLicenseExpiryRequired => 'تاريخ انتهاء الرخصة مطلوب';
+
+  @override
+  String get appLCompleteIdLicenseToBook =>
+      'أضف رقم الهوية وتاريخ انتهاء رخصة سارية لإتمام الحجز';
+
+  @override
+  String get appLCityRequired => 'المدينة مطلوبة';
+
+  @override
+  String get appLAddressRequired => 'العنوان مطلوب';
+
+  @override
+  String get appLAddressHint => 'الشارع ورقم المبنى';
+
+  @override
+  String get appLLicenseExpiryMustBeFuture =>
+      'تاريخ انتهاء الرخصة يجب أن يكون في المستقبل';
+
+  @override
+  String get appLBookingConfirmedTitle => 'تم تأكيد الحجز!';
+
+  @override
+  String get appLActionRequired => 'مطلوب إجراء';
+
+  @override
+  String get appLBookingConfirmedMessage => 'تم تأكيد حجزك بنجاح!';
 }

@@ -40,7 +40,8 @@ class AllVendorsDashboardController extends GetxController {
   final _isLoad = false.obs;
   bool get isLoad => _isLoad.value;
 
-  final _isSearchingCar = false.obs;
+  // Starts true: the first load waits for location, so show the skeleton, not "no cars".
+  final _isSearchingCar = true.obs;
   bool get isSearchingCar => _isSearchingCar.value;
 
   final _isLoadingMore = false.obs;

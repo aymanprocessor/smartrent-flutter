@@ -14,6 +14,7 @@ import '../../dashboard/controller/dashboard_controller.dart';
 import '../controller/update_profile_controller.dart';
 import '../widget/profile_loading_skeleton.dart';
 import '../widget/app_date_wheel_sheet.dart';
+import '../widget/mobile_change_sheet.dart';
 
 part 'update_profile_tablet_screen.dart';
 part 'update_profile_mobile_screen.dart';

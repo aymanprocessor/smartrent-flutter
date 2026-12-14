@@ -74,7 +74,7 @@ class _BottomNavBar extends StatelessWidget {
                 activeIcon: Iconsax.user_tick5,
                 label: DynamicLanguage.key(Strings.editProfile),
                 isActive: false,
-                onTap: () => Get.toNamed(Routes.update_profileScreen),
+                onTap: () => Get.toNamed(Routes.profileViewScreen),
               ),
             ],
           ),

@@ -9,7 +9,7 @@ class ProfileHeaderWidget extends GetView<DashboardController> {
       onTap: () {
         if (LocalStorage.isLoggedIn) {
           Get.back();
-          Get.toNamed(Routes.update_profileScreen);
+          Get.toNamed(Routes.profileViewScreen);
         }
       },
       splashColor: Colors.transparent,

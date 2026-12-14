@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../base/localization/i18n_service.dart';
 import 'package:intl/intl.dart';
 
 import '../../../base/localization/dynamic_language_shim.dart';
@@ -60,7 +61,7 @@ class _AppDateWheelSheetState extends State<_AppDateWheelSheet> {
   late final FixedExtentScrollController _monthCtrl;
   late final FixedExtentScrollController _yearCtrl;
 
-  String get _locale => Get.locale?.languageCode ?? 'en';
+  String get _locale => I18n.currentLocale.languageCode;
 
   List<int> get _years => [
     for (var y = widget.firstDate.year; y <= widget.lastDate.year; y++) y,

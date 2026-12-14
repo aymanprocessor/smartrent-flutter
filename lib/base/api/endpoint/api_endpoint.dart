@@ -57,6 +57,8 @@ enum ApiEndpoint {
   // Profile
   profileInfo('/user/profile/info'),
   updateProfile('/user/profile/info/update'),
+  mobileChangeSendOtp('/user/profile/mobile/send-otp'),
+  mobileChangeVerify('/user/profile/mobile/verify'),
   updateDocuments('/user/profile/documents/update'),
   updatePassword('/user/profile/password/update'),
   deleteAccount('/user/profile/delete-account'),

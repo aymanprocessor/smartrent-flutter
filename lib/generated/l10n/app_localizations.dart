@@ -548,6 +548,102 @@ abstract class AppLocalizations {
   /// **'District'**
   String get appLDistrict;
 
+  /// No description provided for @appLTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get appLTooManyAttempts;
+
+  /// No description provided for @appLFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get appLFullName;
+
+  /// No description provided for @appLNotProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added'**
+  String get appLNotProvided;
+
+  /// No description provided for @appLDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get appLDeleteAccount;
+
+  /// No description provided for @appLMyProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get appLMyProfile;
+
+  /// No description provided for @appLChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get appLChange;
+
+  /// No description provided for @appLChangeMobileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change mobile number'**
+  String get appLChangeMobileTitle;
+
+  /// No description provided for @appLChangeMobileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a verification code to your new number to confirm it\'s yours.'**
+  String get appLChangeMobileDesc;
+
+  /// No description provided for @appLNewMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'New mobile number'**
+  String get appLNewMobileNumber;
+
+  /// No description provided for @appLSaudiMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'9 digits starting with 5'**
+  String get appLSaudiMobileHint;
+
+  /// No description provided for @appLEnterCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to'**
+  String get appLEnterCodeSentTo;
+
+  /// No description provided for @appLEditNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit number'**
+  String get appLEditNumber;
+
+  /// No description provided for @appLResendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in'**
+  String get appLResendCodeIn;
+
+  /// No description provided for @appLSecondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get appLSecondsShort;
+
+  /// No description provided for @appLMobileChangedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number updated successfully'**
+  String get appLMobileChangedSuccess;
+
+  /// No description provided for @appLMobileVerifiedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing it requires a verification code'**
+  String get appLMobileVerifiedOnly;
+
   /// No description provided for @appLPickUpLocation.
   ///
   /// In en, this message translates to:
@@ -2621,6 +2717,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Out of delivery range'**
   String get appLOutOfDeliveryRange;
+
+  /// No description provided for @appLAddFundsToWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add funds to your wallet'**
+  String get appLAddFundsToWallet;
+
+  /// No description provided for @appLContinueToPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Payment'**
+  String get appLContinueToPayment;
+
+  /// No description provided for @appLSaudiRiyal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi Riyal'**
+  String get appLSaudiRiyal;
+
+  /// No description provided for @appLSarShort.
+  ///
+  /// In en, this message translates to:
+  /// **'SAR'**
+  String get appLSarShort;
+
+  /// No description provided for @appLAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount is required'**
+  String get appLAmountRequired;
+
+  /// No description provided for @appLEnterValidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid number'**
+  String get appLEnterValidNumber;
+
+  /// No description provided for @appLMinTopUpAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum amount is 1'**
+  String get appLMinTopUpAmount;
+
+  /// No description provided for @appLMaxTopUpAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum amount is 50,000'**
+  String get appLMaxTopUpAmount;
+
+  /// No description provided for @appLHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get appLHello;
+
+  /// No description provided for @appLWelcomeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get appLWelcomeGuest;
+
+  /// No description provided for @appLNationalIdNumberRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID number is required'**
+  String get appLNationalIdNumberRequired;
+
+  /// No description provided for @appLLicenseExpiryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence expiry date is required'**
+  String get appLLicenseExpiryRequired;
+
+  /// No description provided for @appLCompleteIdLicenseToBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your National ID number and a valid licence expiry date to book'**
+  String get appLCompleteIdLicenseToBook;
+
+  /// No description provided for @appLCityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'City is required'**
+  String get appLCityRequired;
+
+  /// No description provided for @appLAddressRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Address is required'**
+  String get appLAddressRequired;
+
+  /// No description provided for @appLAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Street, building number'**
+  String get appLAddressHint;
+
+  /// No description provided for @appLLicenseExpiryMustBeFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence expiry date must be in the future'**
+  String get appLLicenseExpiryMustBeFuture;
+
+  /// No description provided for @appLBookingConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking Confirmed!'**
+  String get appLBookingConfirmedTitle;
+
+  /// No description provided for @appLActionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Action Required'**
+  String get appLActionRequired;
+
+  /// No description provided for @appLBookingConfirmedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your booking has been confirmed successfully!'**
+  String get appLBookingConfirmedMessage;
 }
 
 class _AppLocalizationsDelegate

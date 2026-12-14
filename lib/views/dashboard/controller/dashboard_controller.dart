@@ -108,24 +108,13 @@ class DashboardController extends GetxController {
         return;
       }
 
-      final hasNationalId = statusData['has_national_id'] == true ||
-          (statusData['national_id_image'] != null &&
-              statusData['national_id_image'].toString().trim().isNotEmpty);
-      final hasDrivingLicense = statusData['has_driving_license'] == true ||
-          (statusData['driving_license_image'] != null &&
-              statusData['driving_license_image'].toString().trim().isNotEmpty);
-      final hasRequiredDocuments = statusData['has_required_documents'] == true ||
-          (hasNationalId && hasDrivingLicense);
-
-      if (!hasRequiredDocuments) {
-        Get.toNamed(
-          Routes.kycSubmissionScreen,
-          arguments: {
-            'carId': carId,
-            'car': car,
-            'onSuccess': onVerified,
-          },
+      // Server decides: national ID number + unexpired licence date.
+      // No document images are collected (not allowed in KSA).
+      if (statusData['has_required_documents'] != true) {
+        CustomSnackBar.error(
+          DynamicLanguage.key(Strings.completeIdLicenseToBook),
         );
+        Get.toNamed(Routes.update_profileScreen);
         return;
       }
 

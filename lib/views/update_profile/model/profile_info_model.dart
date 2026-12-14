@@ -1,3 +1,5 @@
+import '../../../base/localization/i18n_service.dart';
+
 import '../../../base/widgets/country_drop_down.dart';
 
 class ProfileInfoModel {
@@ -71,7 +73,12 @@ class Country implements CountryDropdownModel {
   String currencyCode;
   String currencySymbol;
 
+  /// Arabic display name (from /settings/countries). [name] stays English:
+  /// it is the value stored on the server.
+  String nameAr;
+
   Country({
+    this.nameAr = '',
     required this.id,
     required this.name,
     required this.mobileCode,
@@ -87,6 +94,7 @@ class Country implements CountryDropdownModel {
     currencyName: json["currency_name"],
     currencyCode: json["currency_code"],
     currencySymbol: json["currency_symbol"],
+    nameAr: json["name_ar"]?.toString() ?? '',
   );
 
   Map<String, dynamic> toJson() => {
@@ -98,8 +106,10 @@ class Country implements CountryDropdownModel {
     "currency_symbol": currencySymbol,
   };
 
+  /// Shown in the dropdown: Arabic when the app is in Arabic.
   @override
-  String get title => name;
+  String get title =>
+      (I18n.currentLocale.languageCode == 'ar' && nameAr.isNotEmpty) ? nameAr : name;
 }
 
 class ImagePaths {

@@ -151,12 +151,12 @@ class _TabletCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _StatusPill(
-            label: ctrl.congratulationDetails.value.type,
+            label: DynamicLanguage.key(isSuccess ? Strings.success : Strings.error),
             isSuccess: isSuccess,
           ),
           const SizedBox(height: _S.md),
           Text(
-            isSuccess ? 'Booking Confirmed!' : 'Action Required',
+            DynamicLanguage.key(isSuccess ? Strings.bookingConfirmedTitle : Strings.actionRequired),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 30,
@@ -168,7 +168,7 @@ class _TabletCard extends StatelessWidget {
           ),
           const SizedBox(height: _S.sm + 2),
           Text(
-            ctrl.congratulationDetails.value.details,
+            _localizedDetails(ctrl.congratulationDetails.value.details, isSuccess),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 15,
